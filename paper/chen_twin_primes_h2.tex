@@ -1,0 +1,777 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=green!50!black,urlcolor=blue!70!black]{hyperref}
+\setlength{\emergencystretch}{2.5em}
+\pdfstringdefDisableCommands{\def\normF{F}\def\normf{f}\def\Z{Z}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\normF}{\widetilde{F}}
+\newcommand{\normf}{\widetilde{f}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\eps}{\varepsilon}
+
+\title[Chen's Twin Prime Constant $1.28506$ and Proposition $(1-1.67347)$]{A Sixteen-Band Sieve Weight Aligned with the Fixed-Residue Distribution Kink: $\pi_{1,2}(x) \ge 1.28506\,C_2 x/(\log x)^2$ and Proposition $(1-1.67347)$ for Twin Primes}
+
+\author{Leonardo Arzeno}
+\thanks{ORCID: \texttt{0009-0006-0536-4673}. Accompanying zero-float 128-bit outward-directed integer certificate (\texttt{scripts/verify\_chen\_twins\_h2.cpp}, \texttt{scripts/run\_certificate.py}, \texttt{scripts/weight\_h2\_spec.json}) and Lean~4 formalization (\texttt{lean/TwinPrimesChenWeight.lean}) are archived alongside this preprint.}
+\date{December 21, 2026 (v1.0.0)}
+\subjclass[2020]{Primary 11N36; Secondary 11N05, 11P32}
+\keywords{Twin prime problem, Chen's theorem, weighted linear sieve, level of distribution, Buchstab identity, Eulerian numbers, directed integer certificate, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+Let $C_2 := 2\prod_{\ell > 2}(1 - (\ell-1)^{-2}) \approx 1.3203236$ denote the Hardy--Littlewood twin-prime constant and $H(x) := C_2 x / (\log x)^2$. Write $\pi_{1,2}(x)$ for the number of primes $p \le x$ such that $p + 2$ has at most two prime factors counted with multiplicity, and for $0 < b \le 1$, write $A_b(x)$ for the number of primes $p \le x$ admitting a representation $p + 2 = r q$ with $q$ prime, $r \in \{1\} \cup \PP$, and $r \le q^b$. In the Li--Liu formulation (\texttt{arXiv:2606.05224}), Proposition $(1 - \alpha)$ ($1 \le \alpha \le 2$) asserts that $A_{\alpha - 1}(x) \to \infty$ as $x \to \infty$, interpolating between Chen's theorem ($\alpha = 2$) and the twin prime conjecture ($\alpha = 1$).
+
+While recent works on binary Goldbach representations replaced two-cutoff Chen weights by multi-band polynomials calibrated around the moving-residue distribution kink $t = 25/128 \approx 0.1953$, existing treatments of shifted primes $p + 2$ (including Runbo Li's $\pi_{1,2}(x) \ge 1.2759\,H(x)$, Wei's Proposition $(1 - 1.67440)$, and Zhu's announcements with deferred proofs) retained Cai and Li's four-weight inequality on two coarse cutoffs. For a fixed nonzero shift $h = 2$, Pascadi's fixed-residue distribution theorem (\texttt{arXiv:2505.00653v2}, Theorem~5.4) eliminates the moving-residue Kim--Sarnak factor $|a|^{7/32}$ and shifts the level kink rightward from $t = 25/128$ to $t = 1/4 = 0.2500$.
+
+We construct the first multi-band polynomial sieve weight for shifted primes: an explicit integer-valued 16-band weight $W_\Z(n)$ (with base multiplier $M_0 = 840$, roughness threshold $x^{3/40}$, 100 positive pair terms, and 185 negative triple terms supported strictly below $x^{97/200}$) aligned with the $h = 2$ kink $t = 1/4$. We establish a strict $r \in \{0, 1, 2\}$ fixed-cutoff distribution lemma directly from Pascadi's three-factor greedy criterion (avoiding a subtle step-size gap when $w > (5 - 8\vartheta)/3$), extend Wei's switched two-prime upper-sieve argument so that $K_4$ and $K_{W4}$ apply uniformly to arbitrary $k$-prime products ($3 \le k \le 13$), and enclose all 13,198 positive high-rank simplex patterns via an exact Eulerian B-spline step-majorant. Assuming no unproved hypotheses (such as GRH or Elliott--Halberstam), and resting analytically only on the publicly archived fixed-residue preprints of Pascadi and Wei together with classical refereed sieve estimates (with no deferred proofs or withheld certificates), we establish:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $\pi_{1,2}(x) \ge 1.28506\,H(x)$ for all sufficiently large $x$ (and $\pi_{1,2}(x) \ge 1.28498\,H(x)$ using the baseline rank-four constant $K_4$ alone), improving upon Li's published $1.2759$, Ibarra's $1.2806$, and the $1.28204$ bound stated by Zhu with deferred proofs;
+\item Proposition $(1 - 1.67347)$, with $A_{0.67347}(x) > 3.12 \times 10^{-5}\,H(x)$ for all sufficiently large $x$, and Proposition $(1 - 1.67350)$ under \emph{both} $K_4$ (margin $> 2.43 \times 10^{-5}$) and $K_{W4}$ (margin $> 1.76 \times 10^{-4}$), improving upon Wei's $(1 - 1.67539)$ and $(1 - 1.67440)$ within the same analytic input set.
+\end{enumerate}
+Every numerical bound is certified in zero-floating-point 128-bit outward integer arithmetic ($Q_{52} = 2^{52}$ and $Q_{80} = 2^{80}$), and the finite combinatorial $P_2$ admissibility across all 171 low-rank patterns and the exact rational ledger inequalities are kernel-checked in Lean~4 without \texttt{sorry}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Historical background}
+Let $\Omega(n)$ denote the number of prime factors of $n$ counted with multiplicity, and let $P_r := \{n \in \N_{>1} : \Omega(n) \le r\}$. Define the twin-prime constant and Hardy--Littlewood normalization
+\begin{equation}\label{eq:def-C2}
+C_2 \;:=\; 2 \prod_{\ell > 2} \left(1 - \frac{1}{(\ell - 1)^2}\right) \;\approx\; 1.3203236317,
+\qquad
+H(x) \;:=\; \frac{C_2 x}{(\log x)^2},
+\end{equation}
+where $\ell$ runs over odd primes. In 1973, Chen~\cite{Chen1973} proved that there are infinitely many primes $p$ such that $p + 2 \in P_2$, establishing the quantitative lower bound $\pi_{1,2}(x) := \#\{p \le x : p + 2 \in P_2\} \ge 0.335\,H(x)$ for all sufficiently large $x$. Over the ensuing five decades, successive refinements of the weighted linear sieve, switching principles, and prime distribution estimates beyond the Bombieri--Vinogradov barrier raised Chen's constant through $0.3445$ (Halberstam~\cite{Halberstam1975}), $0.3772$ and $0.405$ (Chen~\cite{Chen1978,Chen1978b}), $0.71$ (Fouvry--Grupp~\cite{FouvryGrupp1986}), $1.015$ (Liu~\cite{Liu1990}), $1.05$ (Wu~\cite{Wu1990}), $1.0974$ (Cai~\cite{Cai2002}), $1.104$ (Wu~\cite{Wu2004}), $1.123$ (Cai~\cite{Cai2008a}), $1.13$ (Cai~\cite{Cai2008b}), $1.238$ (Li~\cite{RunboLi2024}), and $1.2759$ (Li~\cite{RunboLi2026}). In the current published record $\pi_{1,2}(x) \ge 1.2759\,H(x)$, Li~\cite[Theorem~1.3]{RunboLi2026} evaluated Cai's 2008 four-weight sieve inequality~\cite[Lemma~3.2]{Cai2008b} at the fixed-residue distribution levels established by Pascadi~\cite[Theorem~5.4]{Pascadi2025}.
+
+Recently, Jiamin Li and Jianya Liu~\cite{LiLiu2026} introduced a continuous family of restricted-factor problems interpolating between Chen's theorem and the binary Goldbach and twin prime conjectures. For $1 \le \alpha \le 2$ and $b := \alpha - 1 \in (0, 1]$, let $A_b(x)$ count the primes $p \le x$ admitting a representation
+\begin{equation}\label{eq:def-Ab}
+p + 2 \;=\; r q, \qquad q \in \PP, \qquad r \in \{1\} \cup \PP, \qquad r \;\le\; q^b.
+\end{equation}
+Following~\cite[\S 1.1]{LiLiu2026}, \emph{Proposition $(1 - \alpha)$} asserts that $A_{\alpha - 1}(x) \to \infty$ as $x \to \infty$; thus $\alpha = 2$ recovers Chen's theorem while $\alpha = 1$ ($r = 1$) is equivalent to the twin prime conjecture. (As noted in~\cite[\S 1.4]{LiLiu2026}, this differs fundamentally from greatest-prime-factor results such as Baker--Harman~\cite{BakerHarman1996}, where $P^+(p+2) > p^{0.676}$ yields $p + 2 = m q$ with $m < q^{0.48}$ an arbitrary composite integer of unbounded $\Omega(m)$, whereas~\eqref{eq:def-Ab} enforces $\Omega(p+2) \le 2$.) Li and Liu proved Proposition $(1 - 1.75)$ unconditionally~\cite[Theorem~1.2]{LiLiu2026} and $(1 - 1.4)$ under a weighted Elliott--Halberstam hypothesis~\cite[Theorem~1.4]{LiLiu2026}.
+
+In late November and December 2026, rapid progress occurred on both $(1 + \alpha)$ (Goldbach) and $(1 - \alpha)$ (twin primes) via the exact subtraction identity
+\begin{equation}\label{eq:intro-sub}
+A_b(x) \;=\; \pi_{1,2}(x) - B_b(x) + O(1),
+\end{equation}
+where $B_b(x)$ counts primes $p \le x$ such that $p + 2 = r q$ with primes $q^b < r \le q$:
+\begin{itemize}[leftmargin=2em]
+\item On binary Goldbach representations $N = p + r q$, multi-band polynomial sieve weights on $N - p$ lowered the exponent from $1 + 1.9$~\cite{LiLiu2026} to $1 + 1.745928$ (Wang--Zhu--Song~\cite{WangZhuSong2026}), $1 + 1.70845$ (Zhu~\cite{Zhu2026}), $1 + 1.699998$ (Guo--Li--Luo--Shen--Yan~\cite{GuoEtAl2026}), and, in a December~18, 2026 priority announcement of Zhu~\cite{Zhu2026b} with proofs and certificates deferred to a future full version, $1 + 1.69977$ (and $1 + 1.69428$ when stacked with the defect system of~\cite{GuoEtAl2026}).
+\item On the twin prime side ($h = 2$), Wei~\cite{Wei2026} constructed a self-contained switched upper-sieve prefix tree at distribution level $5/8$ using Pascadi's fixed-residue convolution estimate~\cite[Proposition~4.4]{Pascadi2025}, certifying $B_b(x) \le (K + o(1))\log(1/b)\,H(x)$ with open-source machine-checked constants
+\begin{equation}\label{eq:def-K4-KW4}
+\begin{aligned}
+K_4 &\;:=\; \frac{3930062966026102679764871}{2^{80}} \;\approx\; 3.25087188, \\
+K_{W4} &\;:=\; \frac{3929839217556685433665497}{2^{80}} \;\approx\; 3.25068685
+\end{aligned}
+\end{equation}
+for the baseline and delayed rank-four cap rules, respectively. On the lower-bound side $\pi_{1,2}(x)$, however, Wei did not modify the Chen sieve weight: combining $K_4$ with Li's published $1.2759$ gave $(1 - 1.67539)$, while combining $K_{W4}$ with an unrefereed preprint bound $\pi_{1,2}(x) > 1.2806\,H(x)$ of Ibarra~\cite{Ibarra2026} gave $(1 - 1.67440)$ (quoted also in~\cite[Corollary~5.2]{GuoEtAl2026}). In~\cite[\S 10]{Zhu2026}, Zhu likewise kept Cai and Li's four-weight inequality (explicitly noting in~\cite[\S 10.4]{Zhu2026} that the 12-band Goldbach weight of~\cite[\S\S 8--9]{Zhu2026} played no role at $h = 2$) and stated $\pi_{1,2}(x) \ge 1.28204\,H(x)$ together with $(1 - 1.67293)$ via a rank 4--6 upper-tree price $K_{155} < 3.23649$, deferring the proofs of the corrected counting inequality, prefix credits, and tree savings to a future version. Most recently, in the priority preprint~\cite[Theorem~1.3 and \S 6]{Zhu2026b}, Zhu announced $(1 - 1.67174)$ (and a reference value $(1 - 1.67215)$ from a companion manuscript in preparation) by still retaining Li's weighted sieve~\cite[\S 1.5, (TwB)]{Zhu2026b} while adding Wu's double sieve and a singleton level $1 - 3t/2$ on $[2/7, 3/10)$, with both the analytic proofs and the numerical sieve certificates deferred/withheld~\cite[\S 1.3(a)]{Zhu2026b}.
+\end{itemize}
+
+\subsection{Main results and geometric motivation}
+The central observation of this paper is a geometric mismatch between the moving-residue Goldbach problem ($a = N \asymp x$) and the fixed-residue twin prime problem ($a = \pm 2$). In Goldbach's problem, dispersion over variable moduli incurs the Kim--Sarnak factor $|a|^{7/32} \asymp x^{7/32}$~\cite{KimSarnak2003,Lichtman2023}, yielding the single-mark level exponent
+\[
+v_{\mathrm{Goldbach}}(t) \;=\; \min\!\left\{\frac{1 + t}{2},\; \frac{57}{64} - \frac{3t}{2}\right\} \qquad \left(0 \le t \le \frac{17}{64}\right),
+\]
+whose two linear branches intersect at the kink
+\[
+t_{\mathrm{Goldbach}}^* \;=\; \frac{25}{128} \;\approx\; 0.1953125.
+\]
+Every multi-band weight in the Goldbach literature~\cite{Zhu2026,GuoEtAl2026,WangZhuSong2026} concentrates its band walls around $t = 25/128$. By contrast, for shifted primes $p + 2$ at the fixed residue $\pm 2$, $|a|^{7/32} = 2^{7/32} = O(1)$, and Pascadi's fixed-residue theorem~\cite[Theorem~5.4]{Pascadi2025} yields the strictly larger level function
+\begin{equation}\label{eq:v-twin}
+v_{\mathrm{Twin}}(t) \;=\; \min\!\left\{\frac{1 + t}{2},\; 1 - \frac{3t}{2}\right\} \qquad \left(0 \le t \le \frac{1}{3}\right),
+\end{equation}
+whose slope kink lies substantially further to the right, at
+\begin{equation}\label{eq:kink-quarter}
+t_{\mathrm{Twin}}^* \;=\; \frac{1}{4} \;=\; 0.2500.
+\end{equation}
+Retaining Cai's two-cutoff inequality (with cutoffs $1/12 \approx 0.0833$ and $1/7.2 \approx 0.1389$) leaves the entire high-leverage window $[0.14, 0.285)$ around $t = 1/4$ unpartitioned and charges switched remainders on the lower ledger at the rank-three linear-sieve constant $G_2 / e^\gamma \approx 3.26566$~\cite[p.~59]{RunboLi2026} (retained also as $g = 3.26562$ in~\cite[\S 10.3]{Zhu2026}).
+
+By constructing an integer-valued 16-band polynomial weight $W_\Z(n)$ (with denominator $M_0 = 840$ and roughness cutoff $x^{3/40}$) aligned with the $h = 2$ thresholds $t \in [3/40, 57/200)$, extending Wei's two-prime switched upper-sieve argument so that the certified constants $K_4$ and $K_{W4}$ apply uniformly to \emph{all} prime products of rank $3 \le k \le 13$ without invoking Heath-Brown's identity, and certifying all sieve integrals and Eulerian high-rank simplex masses in outward-directed 128-bit integer arithmetic, we establish the following two theorems (with complete proofs given the analytic inputs listed in~\S\ref{sec:deps}).
+
+\begin{theorem}[Chen lower bound for twin primes]\label{thm:chen-twins}
+Assume the fixed-residue analytic inputs~\textup{(P)} and~\textup{(W)} of~\S\ref{sec:deps}. With $H(x) = C_2 x / (\log x)^2$ as in~\eqref{eq:def-C2}, we have
+\begin{equation}\label{eq:thm-chen}
+\liminf_{x \to \infty} \frac{\pi_{1,2}(x)}{H(x)} \;\ge\; d_{\mathrm{cert}}(K_{W4}) \;>\; 1.28506.
+\end{equation}
+More precisely, using the baseline rank-four upper-sieve constant $K_4$ of~\eqref{eq:def-K4-KW4} alone already gives $\liminf_{x\to\infty} \pi_{1,2}(x)/H(x) \ge d_{\mathrm{cert}}(K_4) > 1.28498$, where $d_{\mathrm{cert}}(K_4)$ and $d_{\mathrm{cert}}(K_{W4})$ are the exact rational numbers defined in Table~\ref{tab:ledger}. In particular, $\pi_{1,2}(x) \ge 1.28506\,H(x)$ for all sufficiently large $x$ (with an ineffective threshold due to Siegel--Walfisz).
+\end{theorem}
+
+\begin{theorem}[Proposition $(1 - 1.67347)$ for twin primes]\label{thm:one-minus-alpha}
+Assume the fixed-residue analytic inputs~\textup{(P)} and~\textup{(W)} of~\S\ref{sec:deps}. Then Proposition $(1 - 1.67347)$ holds: specifically, for $b = 67347 / 100000 = 0.67347$,
+\begin{equation}\label{eq:thm-167347}
+\liminf_{x \to \infty} \frac{A_{0.67347}(x)}{H(x)} \;>\; 3.12 \times 10^{-5},
+\end{equation}
+so infinitely many primes $p$ satisfy $p + 2 = r q$ with $q$ prime, $r \in \{1\} \cup \PP$, and $r \le q^{0.67347}$. Moreover, at $b = 6735 / 10000 = 0.6735$, Proposition $(1 - 1.67350)$ holds under the baseline rank-four constant $K_4$ alone:
+\begin{equation}\label{eq:thm-16735}
+\liminf_{x \to \infty} \frac{A_{0.6735}(x)}{H(x)} \;>\; \begin{cases}
+2.43 \times 10^{-5} & \text{(using baseline $K_4$ alone)}, \\
+1.76 \times 10^{-4} & \text{(using delayed $K_{W4}$)}.
+\end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\caption{Bounds for $\pi_{1,2}(x) / H(x)$ and Proposition $(1 - \alpha)$ without GRH or Elliott--Halberstam.}
+\label{tab:comparison}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Reference & Sieve \& distribution architecture & $\pi_{1,2}(x)/H(x) \ge$ & Prop.\ $(1 - \alpha)$ & Status \\
+\midrule
+Chen (1973)~\cite{Chen1973} & Two-weight + Bombieri--Vinogradov & $0.33500$ & $(1 - 2.00000)$ & refereed \\
+Wu (2004)~\cite{Wu2004} & Double sieve + Fouvry--Iwaniec & $1.10400$ & --- & refereed \\
+Cai (2008)~\cite{Cai2008b} & Four-weight two-cutoff ($1/12, 1/7.2$) & $1.13000$ & --- & refereed \\
+Li--Liu (2026)~\cite{LiLiu2026} & Bilinear BFI/Wu + linear upper sieve & --- & $(1 - 1.75000)$ & preprint \\
+R.\ Li (2026)~\cite{RunboLi2026} & Cai 4-weight + Pascadi~\cite{Pascadi2025} & $1.27590$ & --- & refereed\footnotemark[1] \\
+Wei (2026, base)~\cite{Wei2026} & R.\ Li ($1.2759$) + $K_4$ tree & $(1.27590)$ & $(1 - 1.67539)$ & preprint + code \\
+Wei (2026, main)~\cite{Wei2026} & Ibarra~\cite{Ibarra2026} ($1.2806$) + $K_{W4}$ tree & $(1.28060)$ & $(1 - 1.67440)$ & preprint + code \\
+Zhu (2026a, \S 10)~\cite{Zhu2026} & Cai/Li 4-weight + rank 4--6 tree & $[1.28204]$ & $[1 - 1.67293]$ & deferred\footnotemark[2] \\
+Zhu (2026b, \S 6)~\cite{Zhu2026b} & Cai/Li 4-wt.\ + double sieve + Lem.\ 6.1 & ---\footnotemark[3] & $[1 - 1.67174]$ & deferred\footnotemark[2] \\
+\midrule
+\textbf{This paper ($K_4$)} & \textbf{16-band ($t=1/4$) + Buchstab + $K_4$} & $\mathbf{1.28498}$ & $\mathbf{(1 - 1.67350)}$ & \textbf{proved + cert.}\footnotemark[4] \\
+\textbf{This paper ($K_{W4}$)} & \textbf{16-band ($t=1/4$) + Buchstab + $K_{W4}$} & $\mathbf{1.28506}$ & $\mathbf{(1 - 1.67347)}$ & \textbf{proved + cert.}\footnotemark[4] \\
+\bottomrule
+\end{tabular}
+\end{table}
+\footnotetext[1]{Published in \emph{Math.\ Reports}~\cite{RunboLi2026}, using the unrefereed fixed-residue preprint~\cite{Pascadi2025}; see also Remark~\ref{rem:greedy-gap}.}
+\footnotetext[2]{Bracketed entries indicate values stated in~\cite[\S 10]{Zhu2026} and in the priority version~\cite[\S 1.3(a), \S 6]{Zhu2026b} with proofs of the new analytic/sieve steps and numerical comparison certificates deferred to a future full version.}
+\footnotetext[3]{No explicit constant for $\pi_{1,2}(x)$ is printed in~\cite{Zhu2026b} (a comparison zero $\le 1.67174$ at an upper price $K \approx 3.2365$ would correspond to an implicit lower constant $-K\log(0.67174) \approx 1.2878$ once proved).}
+\footnotetext[4]{Conditional only on the unrefereed preprints~\cite{Pascadi2025,Wei2026} listed in~\S\ref{sec:deps}, with all new lemmas proved in full and all C++/Python/Lean~4 certificates archived in full.}
+
+\subsection{Analytic inputs and dependency status}\label{sec:deps}
+None of our results assumes the generalized Riemann hypothesis, the Elliott--Halberstam conjecture, or any hypothesis on Hecke eigenvalues beyond Kim--Sarnak~\cite{KimSarnak2003} (which does not enter at fixed residue). To make the refereeing status completely transparent (compare~\cite[\S 10.5]{Zhu2026} and~\cite[\S 8]{Zhu2026b}), every external ingredient used in Theorems~\ref{thm:chen-twins} and~\ref{thm:one-minus-alpha} falls into one of three categories:
+\begin{enumerate}[label=\textbf{(\Alph*)},leftmargin=2.4em]
+\item[\textbf{(Cls)}] \textbf{Classical refereed inputs:} Iwaniec's well-factorable linear sieve~\cite{Iwaniec1980,FriedlanderIwaniec2010}, the Bombieri--Vinogradov theorem, the Siegel--Walfisz theorem, Mertens' theorem, and the Prime Number Theorem.
+\item[\textbf{(P)}] \textbf{Pascadi's fixed-residue distribution preprint~\cite{Pascadi2025} (\texttt{arXiv:2505.00653v2}, unrefereed):} Definition~4.3 and Proposition~4.4 (triply-well-factorable convolutions at a fixed nonzero residue $a \ne 0$, used in Proposition~\ref{prop:switched-rank-ge3}), together with Theorem~5.4, Lemma~5.8, and Proposition~5.9 (linear-sieve equidistribution up to level $5/8 - \eps$ at $a = -2$, used in Theorem~\ref{thm:pascadi-ls} and Lemma~\ref{lem:rigorous-r012}).
+\item[\textbf{(W)}] \textbf{Wei's switched upper-sieve preprint and open-source certificate~\cite{Wei2026} (\texttt{zenodo.24591257}, v1.0.4, unrefereed):} Lemma~3.1 (packing of the signed upper-sieve prefix tree $\rho_x(d)$ into $(Q_1, Q_2, Q_3)$ obeying~\cite[(4.15)]{Pascadi2025}), Proposition~4.1 (the excluded-pair upper bound~\eqref{eq:Bb-bound} for $B_b(x)$, used only in Theorem~\ref{thm:one-minus-alpha}), and the open-source interval-certified upper-tree constants $K_4$ and $K_{W4}$ of~\eqref{eq:def-K4-KW4} (\cite[\S\S 5--7]{Wei2026}).
+\end{enumerate}
+No result from~\cite{Ibarra2026}, \cite{GuoEtAl2026}, \cite{Zhu2026}, or~\cite{Zhu2026b} is used as an input, and no proof or numerical certificate of the present paper is deferred.
+
+\section{The Sixteen-Band Sieve Weight and Row Decomposition}\label{sec:weight}
+
+\subsection{Band partition and integer weight specification}
+Throughout the paper, let $x$ be sufficiently large, put $L := \log x$, and define the shifted-prime sequence and odd-prime sieve set
+\[
+\cB \;:=\; \{p + 2 : p \le x,\ p \in \PP\}, \qquad \mathcal{P} \;:=\; \{\ell \in \PP : \ell > 2\}, \qquad P(z) \;:=\; \prod_{\substack{\ell \in \mathcal{P} \\ \ell < z}} \ell.
+\]
+For any modulus $d \ge 1$, set $\cB_d := \{n \in \cB : d \mid n\}$ and $S(\cB_d; \mathcal{P}, z) := \#\{n \in \cB_d : (n, P(z)) = 1\}$.
+
+Fix the common denominator $e_{\mathrm{den}} := 200$ and the 17 rational band walls $E_b := e_b / 200$ ($0 \le b \le 16$) with numerators
+\begin{equation}\label{eq:band-walls}
+(e_0, e_1, \dots, e_{16}) \;:=\; (15, 17, 19, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 50, 53, 55, 57),
+\end{equation}
+so that $\alpha_0 := E_0 = 3/40 = 0.075$, $E_{13} = 50/200 = 1/4$ sits exactly at the fixed-residue kink~\eqref{eq:kink-quarter}, and $E_{16} = 57/200 = 0.285 < 2/7$. Define the 16 active half-open logarithmic bands and the 17th unmarked band by
+\[
+I_b \;:=\; [E_b, E_{b+1}) \quad (0 \le b < 16), \qquad I_{16} \;:=\; [E_{16}, 1).
+\]
+Including $[1, \log_x(x+2)]$ in the unmarked band $I_{16}$ ensures that every prime divisor $\ell \ge x^{\alpha_0}$ of $n \in \cB$ belongs to a unique band $I_b$ ($0 \le b \le 16$).
+
+Fix the base integer weight $M_0 := 840$, the single-band integer vector $\Phi = (\Phi_0, \dots, \Phi_{15}) \in \Z_{\ge 0}^{16}$ listed in Table~\ref{tab:bands}, the set $\mathcal{P}_2$ of 100 pair indices $(b, b')$ ($0 \le b' \le b < 16$) with positive integer coefficients $\Psi_{b,b'}$ listed in Table~\ref{tab:psi} (setting $\Psi_{b,b'} := 0$ otherwise), and the set $\cT_3$ of 185 triple indices $(i_1, i_2, i_3)$ ($0 \le i_3 \le i_2 \le i_1 < 16$) with positive integer coefficients $\mathrm{X}_{i_1,i_2,i_3}$ listed in Table~\ref{tab:chi} (setting $\mathrm{X}_{i_1,i_2,i_3} := 0$ otherwise).
+
+\begin{definition}[Sixteen-band integer sieve weight]\label{def:WZ}
+Let $n > 1$ be an integer. If $n$ is odd, squarefree, and $(n, P(x^{\alpha_0})) = 1$, let $n_b := \#\{\ell \mid n : \ell \in \PP,\ \log_x \ell \in I_b\}$ for $0 \le b \le 16$, so that $\Omega(n) = \sum_{b=0}^{16} n_b$. Define the unordered pair and triple divisor counts on $\mathbf{n} = (n_0, \dots, n_{16})$ by
+\begin{align*}
+\pi_{b,b'}(\mathbf{n}) &\;:=\; \begin{cases} \binom{n_b}{2}, & b = b', \\ n_b n_{b'}, & b > b', \end{cases} \\
+c_{i_1,i_2,i_3}(\mathbf{n}) &\;:=\; \begin{cases}
+\binom{n_{i_1}}{3}, & i_1 = i_2 = i_3, \\
+\binom{n_{i_1}}{2} n_{i_3}, & i_1 = i_2 > i_3, \\
+n_{i_1} \binom{n_{i_2}}{2}, & i_1 > i_2 = i_3, \\
+n_{i_1} n_{i_2} n_{i_3}, & i_1 > i_2 > i_3,
+\end{cases}
+\end{align*}
+and set
+\begin{equation}\label{eq:def-WZ}
+W_\Z(n) \;=\; W_\Z(\mathbf{n}) \;:=\; M_0 \;-\; \sum_{b=0}^{15} \Phi_b\, n_b \;+\; \sum_{0 \le b' \le b < 16} \Psi_{b,b'}\,\pi_{b,b'}(\mathbf{n}) \;-\; \sum_{(i_1,i_2,i_3) \in \cT_3} \mathrm{X}_{i_1,i_2,i_3}\,c_{i_1,i_2,i_3}(\mathbf{n}).
+\end{equation}
+For all other integers $n > 1$ (those divisible by $2$, by a prime $< x^{\alpha_0}$, or by the square of a prime), set $W_\Z(n) := 0$. Write $[y]_+ := \max(y, 0)$.
+\end{definition}
+
+\begin{lemma}[Pointwise $P_2$ majorization and universal minorant]\label{lem:pointwise}
+The coefficients $(M_0, \Phi, \Psi, \mathrm{X})$ satisfy:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+\item $\Phi_b \ge 0$ for all $0 \le b < 16$, $\Psi_{b,b} \le 2\Phi_b$ for all $0 \le b < 16$, $\Psi_{b,b'} \le \Phi_b + \Phi_{b'}$ for all $0 \le b' < b < 16$, and $\mathrm{X}_{i_1,i_2,i_3} \ge 0$ with $E_{i_1+1} + E_{i_2+1} + E_{i_3+1} \le 97/200 < 1/2$ for all $(i_1, i_2, i_3) \in \cT_3$.
+\item For every integer $n > 1$ with $\Omega(n) \le 2$, we have $W_\Z(n) \le M_0$.
+\item Pointwise for every integer $n > 1$,
+\begin{equation}\label{eq:pointwise-minorant}
+M_0\,\ind_{\Omega(n) \le 2} \;\ge\; W_\Z(n) \;-\; \ind_{\Omega(n) \ge 3}\,[W_\Z(n)]_+.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) is a finite integer check across the 16 bands, 100 pairs, and 185 triples (verified both in \texttt{run\_certificate.py} and in the Lean~4 kernel via \texttt{spec\_admissible}).
+
+For part~(b), if $n > 1$ is not an odd squarefree $x^{\alpha_0}$-rough integer, then $W_\Z(n) = 0 < M_0 = 840$. Otherwise, $\Omega(n) = \sum_{b=0}^{16} n_b \in \{1, 2\}$, so every triple count $c_{i_1,i_2,i_3}(\mathbf{n})$ vanishes. Extend $\Phi_{16} := 0$ and $\Psi_{16, b'} := 0$ ($0 \le b' \le 16$). If $\Omega(n) = 1$ with its unique prime in band $b \in \{0, \dots, 16\}$, then $W_\Z(n) = M_0 - \Phi_b \le M_0$ since $\Phi_b \ge 0$. If $\Omega(n) = 2$ with two distinct primes in bands $b \ge b'$, then either $b = b'$ (so $n_b = 2$, $\pi_{b,b}(\mathbf{n}) = 1$, and $W_\Z(n) = M_0 - 2\Phi_b + \Psi_{b,b} \le M_0$ by $\Psi_{b,b} \le 2\Phi_b$) or $b > b'$ (so $n_b = n_{b'} = 1$, $\pi_{b,b'}(\mathbf{n}) = 1$, and $W_\Z(n) = M_0 - \Phi_b - \Phi_{b'} + \Psi_{b,b'} \le M_0$ by $\Psi_{b,b'} \le \Phi_b + \Phi_{b'}$).
+
+For part~(c), if $\Omega(n) \le 2$, the right-hand side of~\eqref{eq:pointwise-minorant} equals $W_\Z(n) \le M_0$ by~(b). If $\Omega(n) \ge 3$, the left-hand side is $0$ while the right-hand side is $W_\Z(n) - \max(W_\Z(n), 0) = \min(W_\Z(n), 0) \le 0$.
+\end{proof}
+
+\subsection{Removal of the squarefree condition and row identity}
+Define the undivided progression sums
+\begin{align}
+S_1(x) &\;:=\; S(\cB; \mathcal{P}, x^{\alpha_0}), \label{eq:def-S1}\\
+U_b(x) &\;:=\; \sum_{x^{E_b} \le \ell < x^{E_{b+1}}} S(\cB_\ell; \mathcal{P}, x^{\alpha_0}) \qquad (0 \le b < 16), \label{eq:def-Ub}\\
+P_{b,b'}(x) &\;:=\; \sum_{\substack{x^{E_b} \le \ell_1 < x^{E_{b+1}} \\ x^{E_{b'}} \le \ell_2 < x^{E_{b'+1}} \\ \ell_2 < \ell_1}} S(\cB_{\ell_1 \ell_2}; \mathcal{P}, x^{\alpha_0}) \qquad (0 \le b' \le b < 16), \label{eq:def-Pbb}\\
+T_{i_1,i_2,i_3}(x) &\;:=\; \sum_{\substack{x^{E_{i_r}} \le \ell_r < x^{E_{i_r+1}}\ (r=1,2,3) \\ \ell_3 < \ell_2 < \ell_1}} S(\cB_{\ell_1 \ell_2 \ell_3}; \mathcal{P}, x^{\alpha_0}) \qquad ((i_1,i_2,i_3) \in \cT_3), \label{eq:def-Tijk}
+\end{align}
+where $\ell, \ell_1, \ell_2, \ell_3$ run over primes.
+
+\begin{proposition}[Row decomposition]\label{prop:row-decomp}
+Let $\mathcal{E}_{\ge 3}(x) := \sum_{n \in \cB,\, n > x/L^5,\, \Omega(n) \ge 3} [W_\Z(n)]_+$. Then as $x \to \infty$,
+\begin{equation}\label{eq:row-decomp}
+\begin{aligned}
+M_0\,\pi_{1,2}(x) \;\ge\;&\ M_0\,S_1(x) - \sum_{b=0}^{15} \Phi_b\,U_b(x) + \sum_{0 \le b' \le b < 16} \Psi_{b,b'}\,P_{b,b'}(x) \\
+&- \sum_{(i_1,i_2,i_3) \in \cT_3} \mathrm{X}_{i_1,i_2,i_3}\,T_{i_1,i_2,i_3}(x) - \mathcal{E}_{\ge 3}(x) + O\!\left(\frac{x}{L^5}\right).
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Summing~\eqref{eq:pointwise-minorant} over $n = p + 2 \in \cB$ (noting $p = 2 \implies n = 4 \in P_2$ adds $O(1)$) gives
+\[
+M_0\,\pi_{1,2}(x) \;\ge\; \sum_{n \in \cB} W_\Z(n) \;-\; \sum_{\substack{n \in \cB \\ \Omega(n) \ge 3}} [W_\Z(n)]_+ + O(1).
+\]
+Every odd $x^{\alpha_0}$-rough integer $n \le x + 2$ satisfies $\Omega(n) \le \lfloor \log_x(x+2) / \alpha_0 \rfloor = 13$ for all $x \ge 40$ (since $14 \alpha_0 = 21/20 > 1$), so $|W_\Z(n)| = O(1)$ uniformly; thus terms with $n \le x/L^5$ in $\sum_{\Omega(n)\ge 3} [W_\Z(n)]_+$ contribute $O(x/L^5)$. For squarefree $n \in \cB$ coprime to $P(x^{\alpha_0})$, reversing summation in~\eqref{eq:def-S1}--\eqref{eq:def-Tijk} counts $n$ with exact weight $W_\Z(n)$. Non-squarefree $x^{\alpha_0}$-rough integers $n \le x + 2$ are divisible by $q^2$ for some prime $q \ge x^{3/40}$, numbering at most $\sum_{q \ge x^{3/40}} (x+2)/q^2 \ll x^{37/40} \ll x/L^5$, each with $O(1)$ divisors in~\eqref{eq:def-S1}--\eqref{eq:def-Tijk}.
+\end{proof}
+
+\section{Fixed-Residue Distribution Levels and Box-Monotonicity Sieve Bounds}\label{sec:levels}
+
+\subsection{Pascadi's fixed-residue theorem and exact $r \in \{0, 1, 2\}$ greedy levels}
+Recall that $(D_1, \dots, D_r)$ ($D_1 \ge \dots \ge D_r \ge 1$) belongs to $\cD_r^{\mathrm{well}}(D)$ if $D_1 \cdots D_{m-1} D_m^2 < D$ for all $1 \le m \le r$. Following Pascadi~\cite[(5.7)--(5.8)]{Pascadi2025} verbatim, define for $t \ge 0$ and $1/4 \ge t_1 \ge t_2 \ge t_3 \ge 0$:
+\begin{align}
+\vartheta(t) &\;:=\; \min\!\left\{\frac{1 + t}{2},\; \frac{2 - 3t}{2}\right\} \qquad \left(\text{so }\vartheta(t) \in \left[\frac{1}{2},\, \frac{5}{8}\right]\text{ for }0 \le t \le \frac{1}{3}\right), \label{eq:def-theta0-1}\\
+w_0(t, u, v) &\;:=\; \min\!\left\{\frac{5 - 3v}{8},\; 1 - 2u\right\} \cdot \ind_{\{\min\{(5-3v)/8,\, 1-2u\} > (1+t)/2\}}, \label{eq:def-w0}\\
+\vartheta(t_1, t_2, t_3) &\;:=\; \max\Bigl\{
+  \vartheta(t_1),\ \vartheta(t_2),\ \vartheta(t_1 + t_2),\ \vartheta(t_1 + t_2 + t_3), \nonumber\\
+&\qquad\qquad\quad
+  \vartheta(t_2 + t_3)\,\ind_{\{\vartheta(t_2+t_3) > 2t_1 + t_2 + t_3\}},\
+  \vartheta(t_1 + t_3)\,\ind_{\{\vartheta(t_1+t_3) > t_1 + 2t_2 + t_3\}}, \nonumber\\
+&\qquad\qquad\quad
+  w_0(t_1, t_2, t_3),\ w_0(t_2, t_1, t_3)
+\Bigr\}. \label{eq:def-theta0-3}
+\end{align}
+(Note that in~\cite[(5.8)]{Pascadi2025}, the indicator $\psi(x, y) = x\,\ind_{x \ge y + 2\delta}$ enforces the strict inequality $x > y$ after absorbing $2\delta$ into $-\eps$; furthermore, since $\vartheta(t_1) \ge 1/2$ for $t_1 \le 1/4$, replacing any sub-half value of $\vartheta(\cdot)$ by $\vartheta_0(t) := \max\{1/2,\, \vartheta(t)\}$ leaves $\vartheta(t_1, t_2, t_3)$ unchanged.)
+
+\begin{theorem}[Pascadi {\cite[Theorem~5.4]{Pascadi2025}}]\label{thm:pascadi-ls}
+Fix $\eps > 0$ sufficiently small and $A > 0$. Let $1 \le D = x^{\vartheta}$ and $D_i = x^{t_i}$ ($1 \le i \le r$) with $t_1 \ge \dots \ge t_r > 0$ on the geometric mesh $(\eps^2(1+\eps^9)^j)_{j\ge 1}$, and suppose $(D_1, \dots, D_r) \in \cD_r^{\mathrm{well}}(D)$. Let $\tilde\lambda^\pm(d)$ be $1$-bounded well-factorable linear-sieve weights of level $D$. If either
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $\vartheta \le \vartheta(t_1) - \eps$, or
+\item $r \ge 3$, $t_1 \le 1/4$, and $\vartheta \le \vartheta(t_1, t_2, t_3) - \eps$,
+\end{enumerate}
+then
+\begin{equation}\label{eq:pascadi-equidist}
+\sum_{\substack{b = p_1 \cdots p_r \\ D_i < p_i \le D_i^{1+\eps^9}}} \sum_{\substack{d = b c \le D \\ c \mid P(p_r) \\ (d, 2) = 1}} \tilde\lambda^\pm(d)\left(\pi(x; d, -2) - \frac{\pi(x)}{\varphi(d)}\right) \;\ll_{\eps, A}\; \frac{x}{L^A}.
+\end{equation}
+\end{theorem}
+
+Combined with Bombieri--Vinogradov (which supplies level $1/2 - \eps$ for arbitrary $1$-bounded weights), part~(i) yields the effective single-mark exponent $\vartheta_0(t_1) := \max\{1/2,\, \vartheta(t_1)\}$ for all $t_1 > 0$. When $r \in \{0, 1, 2\}$ and $c$ is sifted up to a fixed fractional power $c \mid P(x^w)$ ($0 < w \le \alpha_0 = 3/40$), the cofactor $c$ may have fewer than $3 - r$ prime factors (including $c = 1$) or prime factors strictly smaller than $x^w$. We record the exact level exponents proved directly by Pascadi's three-factor greedy and anatomy results~\cite[Lemma~5.8 and Proposition~5.9]{Pascadi2025} across \emph{all} $c \mid P(x^w)$.
+
+\begin{lemma}[Rigorous fixed-cutoff levels for $r \in \{0, 1, 2\}$]\label{lem:rigorous-r012}
+Keep the hypotheses of Theorem~\ref{thm:pascadi-ls}, replacing $c \mid P(p_r)$ in~\eqref{eq:pascadi-equidist} by $c \mid P(x^w)$ with $0 < w \le 3/40$, and assume the well-factorability condition $(D_1, \dots, D_r, x^w)$ (ordered decreasingly) $\in \cD_{r+1}^{\mathrm{well}}(D)$. Then~\eqref{eq:pascadi-equidist} holds whenever:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+\item ($r = 0$) $\vartheta \le (5 - 3w)/8 - \eps$;
+\item ($r = 1$, $t_1 \le 1/3$) $\vartheta \le \vartheta_0(t_1) - \eps$, or $t_1 \le 1/4$ and $\vartheta \le \max\{w_0(t_1, w, w),\, w_0(w, t_1, w)\} - \eps$;
+\item ($r = 2$, $t_2 \le t_1 \le 1/3$) $\vartheta \le \vartheta_0(t_1) - \eps$, or $t_1 \le 1/4$ and
+\[
+\vartheta \;\le\; \max\bigl\{\vartheta_0(t_1),\ \vartheta_0(t_2),\ \vartheta_0(t_1 + t_2),\ w_0(t_1, t_2, w),\ w_0(t_2, t_1, w)\bigr\} - \eps.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $\delta := \eps / 10$, $v := 2\vartheta - 1$, and $u := (2 - 2\vartheta)/3$ as in~\cite[(5.9)]{Pascadi2025}. For every $d = b c \in \operatorname{supp}(\tilde\lambda^\pm) \subset \cD^{\mathrm{well}}(x^{\vartheta - 2\delta})$, we verify that $d$ factors into $(d_1, d_2, d_3)$ obeying~\cite[(5.3)]{Pascadi2025} for any $N \in [x^{2\delta}, x^{1/3+\delta}]$:
+\begin{itemize}[leftmargin=2em]
+\item In~(b) and~(c), the branches $\vartheta_0(t_1), \vartheta_0(t_2), \vartheta_0(t_1 + t_2)$ place the actual present prime(s) $p_1$, $p_2$, or $p_1 p_2$ directly into $[x^v, x^u]$, so~\cite[Proposition~5.9(i)]{Pascadi2025} applies verbatim for all $c \mid P(x^w)$ (including $c = 1$).
+\item On any $w_0$-branch in~(a), (b), or~(c), we have $\vartheta \le (5 - 3w)/8 - \eps$, which rearranges identically to $w < (5 - 8\vartheta)/3 = u - v$. Set $(D_1, D_2, D_3) := (N x^{-\delta},\, x^v,\, x^{1-\vartheta-\delta}/N)$ as in~\cite[Lemma~5.8]{Pascadi2025} (satisfying $N^2 D_2 D_3^2 = x^{1-2\delta}$ and $N^2 D_2^5 D_3^2 = x^{8\vartheta-3-2\delta} \le x^{2-2\delta}$).
+  \begin{enumerate}[label=--]
+  \item For~(a) ($r = 0$, $w \le 3/40 < 1/7$): every prime factor $q_j$ of $d = c$ satisfies $q_j < x^w < x^{(1-3w)/4 - 2\eps} = x^v$ and $q_j^2 < x^{2w} < x^{3/8 - \eps} \le D_1 D_3$. If $\Omega(c) \le 2$, placing $q_1 \le D_2$ and (if present) $q_2 \le \max(D_1, D_3)$ already satisfies $d_i \le D_i$; if $\Omega(c) \ge 3$, $q_3 < x^w < x^{u-v}$ and~\cite[Lemma~5.8]{Pascadi2025} completes the factorization.
+  \item For~(b) ($r = 1$, $d = p_1 c$): under $w_0(t_1, w, w)$, $p_1 \le x^v = D_2$ and every prime $q_j \mid c$ has $q_j^2 < x^{2w} \le x^{1-\vartheta-2\delta} = D_1 D_3$ and $q_j < x^w < x^{u-v}$; under $w_0(w, t_1, w)$, $p_1^2 \le x^{1-\vartheta-2\delta} = D_1 D_3$ (so $p_1 \le \max(D_1, D_3)$ even if $c = 1$, where $d_2 = 1 \le D_2$) while any $q_1 \mid c$ satisfies $q_1 < x^w \le x^v = D_2$ and later factors satisfy $q_j < x^w < x^{u-v}$, so~\cite[Lemma~5.8]{Pascadi2025} applies in all cases.
+  \item For~(c) ($r = 2$, $d = p_1 p_2 c$): under $w_0(t_1, t_2, w)$ (resp.\ $w_0(t_2, t_1, w)$), $\{p_1, p_2\}$ fits into $(D_2, \max(D_1, D_3))$, and every prime $q_j \mid c$ satisfies $q_j < x^w < x^{u-v}$, so~\cite[Lemma~5.8]{Pascadi2025} applies whether $c = 1$ or $c > 1$. \qedhere
+  \end{enumerate}
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Necessity of $w \le u - v$ when $c \mid P(x^w)$]\label{rem:greedy-gap}
+In~\cite[Lemmas~2.1(ii)--(iii) and~2.3(ii)--(iii)]{RunboLi2026} (for instance in the integral $S_6'$ on $t_1 \le 1/4$ with $w = 1/500$), the sifting exponent $w$ was substituted directly into the full eight-branch function $\vartheta(t_1, w, w)$ and $\vartheta(t_1, t_2, w)$, including $\vartheta(t_1 + 2w)$ and $\vartheta(t_1 + t_2 + w)$. However, whenever $\vartheta(t_1 + 2w) > (5 - 3w)/8$ (for instance at $t_1 = 0.245, w = 0.002$, where $\vartheta(0.249) = 0.6245 > 0.62425$, giving $v = 0.249$, $u = 0.25033$, and $u - v = 0.00133 < w$), a cofactor $c = q_2 q_3 \cdots$ composed of primes $q_j \approx x^{0.0019} < x^w$ has $p_1 q_2 q_3 \approx x^{0.2488} < x^v$ while $p_1 q_2 q_3 q_4 \approx x^{0.2507} > x^u$, stepping over $[x^v, x^u]$. (We note that~\cite[\S\S 10.1--10.2]{Zhu2026} also declined to use the estimates of~\cite[\S\S 4--5]{RunboLi2026}, evaluating Pascadi's Theorem~5.4 instead at the actual third prime.) Restricting $r \in \{1, 2\}$ strictly to Lemma~\ref{lem:rigorous-r012} eliminates this boundary issue completely while retaining the full $w_0$-branch gain wherever $w < u - v$.
+\end{remark}
+
+\subsection{Exact box-supremum and secant convexity of linear-sieve kernels}
+Let $\normF(s) := F(s)/(2e^\gamma)$ and $\normf(s) := f(s)/(2e^\gamma)$ satisfy~\cite[\S 5]{Wei2026}
+\begin{equation}\label{eq:delay-sys}
+\bigl(s\,\normF(s)\bigr)' \;=\; \normf(s - 1) \quad (s \ge 3), \qquad \bigl(s\,\normf(s)\bigr)' \;=\; \normF(s - 1) \quad (s \ge 2),
+\end{equation}
+with $\normF(s) = 1/s$ on $(0, 3]$ and $\normf(s) = 0$ on $(0, 2]$. At residual level $L_{\mathrm{res}} = V - \sum_{j=1}^r t_j > 0$ and cutoff $x^w$, Iwaniec's linear sieve~\cite{Iwaniec1980,FriedlanderIwaniec2010} gives the normalized upper and lower kernels (in units of $H(x)$ against $\prod_{j=1}^r dt_j / t_j$):
+\begin{equation}\label{eq:sieve-kernels}
+\mathcal{K}^+(L_{\mathrm{res}}, w) \;:=\; \begin{cases}
+\dfrac{2}{w}\,\normF\!\left(\dfrac{L_{\mathrm{res}}}{w}\right), & L_{\mathrm{res}} \ge 2w, \\[1.2ex]
+\dfrac{2}{L_{\mathrm{res}}}, & 0 < L_{\mathrm{res}} < 2w,
+\end{cases}
+\qquad
+\mathcal{K}^-(L_{\mathrm{res}}, w) \;:=\; \begin{cases}
+\dfrac{2}{w}\,\normf\!\left(\dfrac{L_{\mathrm{res}}}{w}\right), & L_{\mathrm{res}} > 2w, \\[1.2ex]
+0, & L_{\mathrm{res}} \le 2w.
+\end{cases}
+\end{equation}
+
+\begin{lemma}[Exact endpoint bounds and secant convexity]\label{lem:monotone-convex}
+Let $g(s) := s\,\normF(s)$ and $h(s) := s\,\normf(s)$ on $(0, \infty)$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $g(s) = 1$ on $(0, 3]$, and $g$ is non-decreasing and convex on $(0, \infty)$; $h(s) = 0$ on $(0, 2]$, and $h$ is non-decreasing and concave on $[2, \infty)$.
+\item For any mesh $n \in \N_{>0}$, if $g_j^+ \ge g(j/n)$ and $h_j^- \le h(j/n)$ for all $j \ge n$, then for every rational $s = a / b \in [j/n, (j+1)/n]$ ($r := n a - j b \in [0, b)$),
+\begin{equation}\label{eq:secant-exact}
+\normF\!\left(\frac{a}{b}\right) \;\le\; \frac{(b - r)\,g_j^+ + r\,g_{j+1}^+}{a},
+\qquad
+\normf\!\left(\frac{a}{b}\right) \;\ge\; \frac{(b - r)\,h_j^- + r\,h_{j+1}^-}{a}.
+\end{equation}
+\item For all $L_{\mathrm{res}} \ge L_{\min} > 0$ and $w \in [w_{\min}, w_{\max}]$ ($w_{\min} > 0$), unconditionally across both branches of~\eqref{eq:sieve-kernels},
+\begin{equation}\label{eq:exact-kernel-sup-inf}
+\mathcal{K}^+(L_{\mathrm{res}}, w) \;\le\; \frac{2}{w_{\min}}\,\normF\!\left(\frac{L_{\min}}{w_{\min}}\right),
+\qquad
+\mathcal{K}^-(L_{\mathrm{res}}, w) \;\ge\; \frac{2}{w_{\max}}\,\normf\!\left(\frac{L_{\min}}{w_{\max}}\right).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) follows by differentiating~\eqref{eq:delay-sys}: $g'(s) = \normf(s-1) \ge 0$, $g''(s) = \normf'(s-1) \ge 0$ ($s > 3$), and $h'(s) = \normF(s-1) > 0$, $h''(s) = \normF'(s-1) \le 0$ ($s > 2$). Part~(ii) follows immediately from Jensen's inequality on $[j/n, (j+1)/n]$ divided by $s = a/b$.
+
+For part~(iii), if $L_{\mathrm{res}} \ge 2w$, then since $\normF$ is decreasing and $g$ is non-decreasing,
+\[
+\begin{aligned}
+\mathcal{K}^+(L_{\mathrm{res}}, w) &\;=\; \frac{2}{w}\,\normF\!\left(\frac{L_{\mathrm{res}}}{w}\right) \;\le\; \frac{2}{w}\,\normF\!\left(\frac{L_{\min}}{w}\right) \\
+&\;=\; \frac{2}{L_{\min}}\,g\!\left(\frac{L_{\min}}{w}\right) \;\le\; \frac{2}{L_{\min}}\,g\!\left(\frac{L_{\min}}{w_{\min}}\right) \;=\; \frac{2}{w_{\min}}\,\normF\!\left(\frac{L_{\min}}{w_{\min}}\right).
+\end{aligned}
+\]
+If instead $0 < L_{\mathrm{res}} < 2w$, then since $g(s) \ge 1$ for all $s > 0$, $\mathcal{K}^+(L_{\mathrm{res}}, w) = \frac{2}{L_{\mathrm{res}}} \le \frac{2}{L_{\min}} \le \frac{2}{L_{\min}}\,g(L_{\min}/w_{\min}) = \frac{2}{w_{\min}}\normF(L_{\min}/w_{\min})$. Similarly, for $L_{\min} > 2 w_{\max}$, $\frac{2}{w}\normf(L_{\mathrm{res}}/w) \ge \frac{2}{L_{\min}}\,h(L_{\min}/w) \ge \frac{2}{L_{\min}}\,h(L_{\min}/w_{\max}) = \frac{2}{w_{\max}}\normf(L_{\min}/w_{\max})$.
+\end{proof}
+
+\subsection{Buchstab expansions on the exact rational grid $M_G = 10000$}\label{sec:box-bounds}
+Fix $M_G := 10000$, so every band wall $E_b = (50 e_b)/M_G$ and every sub-cutoff $u_k \in \{5, 9, 11, 13, 15\}/200 = \{250, 450, 550, 650, 750\}/M_G$ is an exact integer multiple of $1/M_G$. Partition $(0, 1)$ into elementary intervals $J_m := [m/M_G,\, (m+1)/M_G)$ of harmonic measure $\ell_m = \log((m+1)/m)$. On every box, Theorem~\ref{thm:pascadi-ls} and Lemma~\ref{lem:rigorous-r012} (together with Bombieri--Vinogradov fallback $1/2$; note that all 16 active bands satisfy $t_1 < E_{16} = 57/200 < 2/7 < 1/3$, so the defensive guard $t_1 \ge 2/7 \mapsto 1/2$ in \texttt{verify\_chen\_twins\_h2.cpp} is never triggered on marked bands) are evaluated at worst-case integer endpoints in $\frac{1}{8 M_G}\Z$ with strict well-factorability and guard margins $\ge \frac{1}{8 M_G}$:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+\item \textbf{Root $S_1(x)$:} Expanded three times via Buchstab's identity from $u_0 := 9/200 = 0.045$ to $\alpha_0 = 15/200 = 0.075$ (using Lemma~\ref{lem:rigorous-r012}(a) at $r=0$, (b) at $r=1$, (c) at $r=2$, and Theorem~\ref{thm:pascadi-ls}(ii) at $r=3$).
+\item \textbf{Single-mark rows $U_b(x)$ ($0 \le b < 16$):} On each $J_{m_1} \subset I_b$, bounded by the minimum of the direct upper sieve at $\alpha_0$ and (when $u_{k,b} < \alpha_0$) the two-step Buchstab expansion down to $x^{u_{k,b}}$.
+\item \textbf{Pair-mark rows $P_{b,b'}(x)$ ($(b,b') \in \mathcal{P}_2$, four-mark double Buchstab):} Coalesced on rational sub-cells of width $2/M_G = 1/5000$: when $u_k < \alpha_0$, $S(\cB_{\ell_1 \ell_2}; \mathcal{P}, x^{\alpha_0})$ is expanded down to $x^{u_k}$, and on each third-mark cell where $L_{3,u} > 2 u_k$, $S(\cB_{\ell_1 \ell_2 \ell_3}; \mathcal{P}, \ell_3)$ is expanded a second time down to $x^{u_k}$, subtracting the positive four-mark lower sieve on strictly interior cells $h_4 \le m_3$ (so $\ell_4 < \ell_3$ pointwise).
+\item \textbf{Triple-mark rows $T_{i_1,i_2,i_3}(x)$ ($(i_1,i_2,i_3) \in \cT_3$):} Coalesced on rational sub-cells of width $4/M_G = 1/2500$, taking the minimum of the direct upper bound at $\alpha_0$ and (when $u_k < \alpha_0$ and $t_1^+ + t_2^+ + t_3^+ + \alpha_0 < 1/2$) the one-step Buchstab expansion down to $x^{u_k}$.
+\end{enumerate}
+
+\section{Switched Prime-Product Majorants and Exact Eulerian Excess Bounds}\label{sec:switched}
+
+\subsection{Uniform switched majorant for prime products of rank \texorpdfstring{$k \ge 3$}{k >= 3}}
+Recall Pascadi's triply-well-factorable convolution estimate at a fixed nonzero residue:
+
+\begin{proposition}[Pascadi {\cite[Proposition~4.4]{Pascadi2025}}]\label{prop:pascadi-conv}
+Let $a \in \Z \setminus \{0\}$, $A, \eps > 0$, and $M, U, X, Q_1, Q_2, Q_3 \gg 1$ satisfy $M U \asymp X$ and
+\begin{equation}\label{eq:pascadi-415}
+Q_1 \;\le\; U X^{-\eps}, \qquad U^2 Q_2 Q_3^2 \;\le\; X^{1 - 15\eps}, \qquad U^2 Q_2^5 Q_3^2 \;\le\; X^{2 - 40\eps}.
+\end{equation}
+Let $(\alpha_u)_{u \sim U}$ and $(\beta_m)_{m \sim M}$ be $1$-bounded complex sequences such that $(\alpha_u)$ is supported on $P^-(u) \ge X^{1/(\log\log X)^3}$ and satisfies the Siegel--Walfisz condition~\cite[Definition~4.3]{Pascadi2025}. Then for any $1$-bounded sequences $(\gamma_{q_1}), (\lambda_{q_2}), (\nu_{q_3})$ supported on $(q_i, a) = 1$,
+\[
+\begin{aligned}
+\sum_{q_1 \sim Q_1} \gamma_{q_1} \sum_{q_2 \sim Q_2} \lambda_{q_2} \sum_{q_3 \sim Q_3} \nu_{q_3} &\sum_{u \sim U} \alpha_u \sum_{m \sim M} \beta_m \left(\ind_{m u \equiv a \pmod{q_1 q_2 q_3}} - \frac{\ind_{(m u, q_1 q_2 q_3) = 1}}{\varphi(q_1 q_2 q_3)}\right) \\
+&\ll_{\eps, A, a}\; \frac{X}{(\log X)^A}.
+\end{aligned}
+\]
+\end{proposition}
+
+In~\cite[\S\S 2--7]{Wei2026}, Wei constructed a finite signed upper-sieve weight $\rho_x(d)$ ($|\rho_x(d)| \le 1$, supported on odd squarefree $d \le x^{5/8 + \sqrt{\eta}}$) satisfying $\sum_{d \mid m} \rho_x(d) \ge \ind_{(m, P(x^{\rho'})) = 1}$ ($\rho' < 1/5$) pointwise for all $m \in \Z$, whose rough atoms pack into $(Q_1, Q_2, Q_3)$ obeying~\eqref{eq:pascadi-415} uniformly for any medium scale $U \in [X^{2\zeta}, X^{1/3 + \zeta/2}]$, and whose main-term density satisfies $\limsup_{x \to \infty} \frac{L}{C_2} \sum_d \frac{\rho_x(d)}{\varphi(d)} \le K$ with $K \in \{K_4, K_{W4}\}$ as in~\eqref{eq:def-K4-KW4}. For $k = 2$ ($B_b(x)$ with $b > 1/2$), Wei~\cite[Proposition~4.1 and \S 6]{Wei2026} proved
+\begin{equation}\label{eq:Bb-bound}
+\limsup_{x \to \infty} \frac{B_b(x)}{H(x)} \;\le\; K\,\log(1/b) \qquad (K \in \{K_4, K_{W4}\}).
+\end{equation}
+
+For a band-multiplicity vector $\mathbf{n} = (n_0, \dots, n_{16}) \in \Z_{\ge 0}^{17}$ of rank $k = \sum_{b=0}^{16} n_b \ge 3$, define its harmonic simplex mass at $1$ by
+\begin{equation}\label{eq:def-Dn1}
+D_{\mathbf{n}}(1) \;:=\; \frac{1}{\prod_{b=0}^{16} n_b!} \int_{\substack{t_1 + \dots + t_k = 1 \\ t_r \in I_{b_r}\ (1 \le r \le k)}} \frac{dt_1 \cdots dt_{k-1}}{t_1 \cdots t_k},
+\end{equation}
+where $(b_1, \dots, b_k)$ lists each band $b$ with multiplicity $n_b$.
+
+We now extend~\cite[Proposition~4.1]{Wei2026} (which Wei formulated and proved for $k = 2$ prime factors $r q$) to general $k$-prime products with $3 \le k \le 13$. As observed in~\cite[\S 10.2]{Zhu2026} for rough switched triples at cutoff $x^{1/12}$, whenever $n = \ell_1 \cdots \ell_k \le x + 2$ is a product of $k \ge 3$ primes $\ge x^{\alpha_0}$, its least prime factor automatically lies in $[x^{\alpha_0}, (x+2)^{1/3}]$ and therefore serves directly as the Siegel--Walfisz factor $U$ in Proposition~\ref{prop:pascadi-conv} without any Heath-Brown decomposition. Whereas~\cite[\S 10.3]{Zhu2026} kept the classical linear-sieve switching constant $g = 3.26562$ on the lower ledger, combining this medium-prime placement with Wei's signed tree $\rho_x(d)$ allows us to price the entire rank $k \ge 3$ excess $\mathcal{E}_{\ge 3}(x)$ at $K \in \{K_4, K_{W4}\}$.
+
+\begin{proposition}[Uniform switched majorant for rank $k \ge 3$ prime products]\label{prop:switched-rank-ge3}
+Assume inputs~\textup{(P)} and~\textup{(W)} of~\S\ref{sec:deps}. Let $\mathbf{n} \in \Z_{\ge 0}^{17}$ have $3 \le k := \sum_{b=0}^{16} n_b \le 13$, and let $\Pi_{\mathbf{n}}(x)$ count the primes $x / L^5 < p \le x$ such that $p + 2 = \ell_1 \cdots \ell_k$ is squarefree, $(p+2, P(x^{3/40})) = 1$, and $p + 2$ has band counts $\mathbf{n}$. Then for both $K = K_4$ and $K = K_{W4}$,
+\begin{equation}\label{eq:switched-rank-ge3}
+\limsup_{x \to \infty} \frac{\Pi_{\mathbf{n}}(x)}{H(x)} \;\le\; K\,D_{\mathbf{n}}(1),
+\qquad
+\limsup_{x \to \infty} \frac{\mathcal{E}_{\ge 3}(x)}{M_0\,H(x)} \;\le\; K \sum_{\substack{\mathbf{n} \in \Z_{\ge 0}^{17} \\ |\mathbf{n}| \ge 3}} \frac{[W_\Z(\mathbf{n})]_+}{M_0}\,D_{\mathbf{n}}(1).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix $\mathbf{n}$ with $3 \le k \le 13$ and list the bands $(b_1, \dots, b_k)$ ($b_1 \ge \dots \ge b_k$) with multiplicity $n_b$. Every squarefree $n = p + 2 \in (x/L^5 + 2, x + 2]$ counted by $\Pi_{\mathbf{n}}(x)$ writes uniquely in strictly decreasing prime order $\ell_1 > \dots > \ell_k \ge x^{3/40}$, with identical-band primes ordered in $1 / \prod_{b=0}^{16} n_b!$ of the unordered band tuples, and its least prime factor satisfies
+\begin{equation}\label{eq:lk-medium}
+x^{3/40} \;\le\; \ell_k \;\le\; (x + 2)^{1/k} \;\le\; (x + 2)^{1/3}.
+\end{equation}
+Fix small parameters $0 < \sigma < 1/10$, $0 < \xi < 10^{-4}$, and $0 < \zeta < \min(10^{-5}, 3/960)$. By Bombieri--Vinogradov (or Brun--Titchmarsh), the primes $p \le \sigma x$ contribute $O(\sigma H(x))$. On $(\sigma x, x + 2]$, cover each band indicator $\ind_{I_{b_r}}(\log_x \ell_r)$ pointwise from above by a non-negative smooth function $\psi_r(\log_x \ell_r) \in [0, 1]$ supported in a $\xi$-neighborhood of $I_{b_r}$, and apply Wei's pointwise upper-sieve inequality $\ind_\PP(n - 2) \le \sum_{d \mid (n - 2)} \rho_x(d)$ ($n - 2 \ge x^{\rho'}$). Partitioning each $\ell_r$ into dyadic intervals $\ell_r \sim R_r$ ($O(L^k)$ tuples with $X_0 := R_1 \cdots R_k \asymp_\sigma x$), separate the cross-ordering conditions $\ell_1 > \dots > \ell_k$ across adjacent dyadic blocks by standard Perron/Fourier truncation (or direct $O(\xi)$-width boundary strips, bounded via the classical upper sieve at cost $O(\xi H(x))$), and set $u := \ell_k \sim U := R_k$ and $m := \ell_1 \cdots \ell_{k-1} \sim M := R_1 \cdots R_{k-1}$. By~\eqref{eq:lk-medium}, $U \in [X_0^{2\zeta}, X_0^{1/3 + \zeta/2}]$ for large $x$; $(\alpha_u)$ is supported on primes $u \ge x^{3/40 - \xi}$ (hence satisfies Pascadi's Siegel--Walfisz condition~\cite[Definition~4.3]{Pascadi2025} directly, without invoking Case~2 of~\cite[Proposition~4.1]{Wei2026} or Heath-Brown's identity), and $(\beta_m)$ is supported on squarefree products of $k - 1$ distinct primes $\ell_1 > \dots > \ell_{k-1}$, hence $|\beta_m| \le 1$. By~\cite[Lemma~3.1]{Wei2026}, every rough atom of $\rho_x(d)$ decomposes into $1$-bounded convolutions over $(q_1, q_2, q_3)$ obeying~\eqref{eq:pascadi-415} at $U$, so Proposition~\ref{prop:pascadi-conv} at $a = 2$ bounds the progression discrepancy on each dyadic tuple by $O_A(x L^{-A})$ (summing over $O(L^k)$ tuples with $A = k + 5$). Evaluating the main term via $\sum_d \rho_x(d)/\varphi(d) \le (K + o(1)) C_2 / L$ (\cite[\S 6]{Wei2026}) and the Prime Number Theorem on $\ell_1, \dots, \ell_k$, then letting $\xi \to 0^+$ and $\sigma \to 0^+$, yields the first inequality in~\eqref{eq:switched-rank-ge3}; summing over the finitely many $\mathbf{n}$ with $|\mathbf{n}| \in [3, 13]$ gives the second.
+\end{proof}
+
+\subsection{Exact Eulerian B-spline majorant for the simplex masses \texorpdfstring{$D_{\mathbf{n}}(1)$}{D\_n(1)}}
+Recall that for $n \ge 1$ and $0 \le j < n$, the Eulerian number $A(n, j) = \sum_{i=0}^{j+1} (-1)^i \binom{n+1}{i} (j + 1 - i)^n$ satisfies $\ind_{[0, 1)}^{* k}(r) = A(k - 1, r - 1) / (k - 1)!$ at every integer $r \in \{1, \dots, k - 1\}$ (and $0$ at all other integers).
+
+\begin{lemma}[Exact Eulerian step-majorant]\label{lem:eulerian}
+Let $M_{\mathrm{eul}} \in \N_{>0}$ be an integer multiple of $200$, set $l_b := E_b M_{\mathrm{eul}}$ and $u_b := E_{b+1} M_{\mathrm{eul}}$ ($0 \le b \le 16$, $E_{17} := 1$), and define $B_b(z) := \sum_{m = l_b}^{u_b - 1} \frac{1}{m}\, z^m \in \Q[z]$. For any $\mathbf{n} = (n_0, \dots, n_{16})$ of rank $k = \sum_{b=0}^{16} n_b \ge 3$, let $\sum_{s \ge 0} C_{\mathbf{n}}[s]\, z^s := \prod_{b=0}^{16} \frac{1}{n_b!} B_b(z)^{n_b}$. Then
+\begin{equation}\label{eq:eulerian-bound}
+D_{\mathbf{n}}(1) \;\le\; D_{\mathbf{n}}^+(1; M_{\mathrm{eul}}) \;:=\; M_{\mathrm{eul}} \sum_{r=1}^{k-1} \frac{A(k - 1,\, r - 1)}{(k - 1)!}\, C_{\mathbf{n}}[M_{\mathrm{eul}} - r].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+With $h := 1 / M_{\mathrm{eul}}$, on $[m h, (m+1) h)$ ($m \ge l_0 \ge 1$) we have $1 / t \le M_{\mathrm{eul}} / m$, so $\ind_{[E_b, E_{b+1})}(t)/t \le g_b^+(t) := \sum_{m = l_b}^{u_b - 1} \frac{M_{\mathrm{eul}}}{m}\,\ind_{[m h, (m+1) h)}(t)$ pointwise on $(0, 1)$. Convolving $k$ such non-negative step functions at $1 = M_{\mathrm{eul}} h$ gives $\bigl(\ind_{[m_1 h, (m_1+1)h)} * \dots * \ind_{[m_k h, (m_k+1)h)}\bigr)(M_{\mathrm{eul}} h) = h^{k-1}\,\ind_{[0, 1)}^{* k}(M_{\mathrm{eul}} - \sum_j m_j)$, and $M_{\mathrm{eul}}^k h^{k-1} = M_{\mathrm{eul}}$ yields~\eqref{eq:eulerian-bound}.
+\end{proof}
+
+\section{Directed Integer Certificate, Lean 4 Verification, and Proofs of Main Theorems}\label{sec:certificate}
+
+\subsection{Zero-float integer architecture}
+All numerical bounds entering Theorems~\ref{thm:chen-twins} and~\ref{thm:one-minus-alpha} are produced by \texttt{run\_certificate.py} + \texttt{verify\_chen\_twins\_h2.cpp} without a single floating-point operation:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item \emph{Delay-equation table at $Q_{80} = 2^{80}$:} Equation~\eqref{eq:delay-sys} is integrated on mesh $1 / 4096$ up to $s = 15$ ($61{,}441$ knots) in pure integer arithmetic at $Q_{80} = 2^{80}$, cross-checked against an independent $44$-term quarter-interval rational Taylor solver to within $10^{-12}$, and projected outward to $Q_{52} = 2^{52} = 4{,}503{,}599{,}627{,}370{,}496$. (At $s = 15$, $\normF^+(15) - \normf^-(15) < 1.5 \times 10^{-9}$; for $s > 15$, monotonicity bounds $\normF(s) \le \normF^+(15)$ and $\normf(s) \ge \normf^-(15)$.)
+\item \emph{Outward rational harmonic logarithms:} Each $\log((m+1)/m)$ ($1 \le m \le M_G = 10000$) is bracketed in exact \texttt{Fraction} arithmetic to $32$ odd-power terms plus geometric tail and projected outward to $[\ell_m^-, \ell_m^+] / Q_{52}$.
+\item \emph{128-bit C++ verifier (\texttt{verify\_chen\_twins\_h2.cpp}):} Using exact 128-bit unsigned intrinsics (\texttt{\_umul128}, \texttt{\_udiv128}) with directed rounding and zero \texttt{float}/\texttt{double} variables, the verifier computes $S_1^-$, $U_b^+$, $P_{b,b'}^-$, and $T_\tau^+$, enumerates all $103{,}165$ multiset nodes of rank $3 \le k \le 13$ with $\sum n_b E_b < 1$, builds the prefix trie of all $13{,}198$ patterns with $W_\Z(\mathbf{n}) > 0$, and evaluates Lemma~\ref{lem:eulerian} at $M_{\mathrm{eul}} = 40000$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The 16 active bands $I_b = [e_b/200, e_{b+1}/200)$, integer coefficients $\Phi_b$ ($M_0 = 840$), sub-cutoffs $u_{k,b}$, and certified $Q_{52} = 2^{52}$ upper-bound numerators for $U_b^+$.}
+\label{tab:bands}
+\begin{tabular}{@{}clrrlr@{}}
+\toprule
+Band $b$ & Interval $[E_b, E_{b+1})$ & $\Phi_b$ & $200\,u_{k,b}$ & Decimal $U_b^+$ & Exact numerator $Q_{52}\,U_b^+$ \\
+\midrule
+$0$ & $[0.075,\, 0.085)$ & $725$ & $13$ & $0.93699372$ & \texttt{4219844570431478} \\
+$1$ & $[0.085,\, 0.095)$ & $703$ & $13$ & $0.83265806$ & \texttt{3749958533714781} \\
+$2$ & $[0.095,\, 0.105)$ & $686$ & $13$ & $0.74924919$ & \texttt{3374318364027067} \\
+$3$ & $[0.105,\, 0.120)$ & $655$ & $13$ & $0.99965695$ & \texttt{4502054662574476} \\
+$4$ & $[0.120,\, 0.135)$ & $602$ & $13$ & $0.88178131$ & \texttt{3971189993573327} \\
+$5$ & $[0.135,\, 0.150)$ & $557$ & $13$ & $0.78879675$ & \texttt{3552424734934517} \\
+$6$ & $[0.150,\, 0.165)$ & $527$ & $13$ & $0.71357095$ & \texttt{3213637871696541} \\
+$7$ & $[0.165,\, 0.180)$ & $495$ & $13$ & $0.65146384$ & \texttt{2933932319660980} \\
+$8$ & $[0.180,\, 0.195)$ & $466$ & $11$ & $0.59938538$ & \texttt{2699391795317235} \\
+$9$ & $[0.195,\, 0.210)$ & $420$ & $11$ & $0.55517033$ & \texttt{2500264902053061} \\
+$10$ & $[0.210,\, 0.225)$ & $420$ & $15$ & $0.51699164$ & \texttt{2328323336414727} \\
+$11$ & $[0.225,\, 0.240)$ & $420$ & $13$ & $0.48376003$ & \texttt{2178661510397043} \\
+$12$ & $[0.240,\, 0.250)$ & $417$ & $13$ & $0.30608652$ & \texttt{1378491140620754} \\
+$13$ & $[0.250,\, 0.265)$ & $374$ & $11$ & $0.43778774$ & \texttt{1971620697196038} \\
+$14$ & $[0.265,\, 0.275)$ & $313$ & $9$ & $0.28009206$ & \texttt{1261422508024269} \\
+$15$ & $[0.275,\, 0.285)$ & $283$ & $9$ & $0.27331631$ & \texttt{1230907231071491} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Certified exact rational ledger at $Q_{52} = 2^{52} = 4{,}503{,}599{,}627{,}370{,}496$ and $M_0 = 840$.}
+\label{tab:ledger}
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Quantity & Direction & Decimal value & Exact integer numerator \\
+\midrule
+Root initial term $\mathrm{term}_0^-$ ($u_0 = 9/200$) & $\ge$ & $12.47687735$ & \texttt{56190860324865288} ($\div Q_{52}$) \\
+Root 1-mark subtraction $I_1^+$ & $\le$ & $6.37350862$ & \texttt{28703731420716892} ($\div Q_{52}$) \\
+Root 2-mark addition $I_2^-$ & $\ge$ & $1.62787582$ & \texttt{7331300716970046} ($\div Q_{52}$) \\
+Root 3-mark subtraction $I_3^+$ & $\le$ & $0.24536201$ & \texttt{1105011781737067} ($\div Q_{52}$) \\
+\textbf{Certified root lower bound $S_1^-$} & $\ge$ & $\mathbf{7.48588254}$ & \texttt{33713417839381375} ($\div Q_{52}$) \\
+Single-mark cost $\sum_{b=0}^{15} (\Phi_b/M_0)\,U_b^+$ & $\le$ & $6.53731761$ & \texttt{24730827383515154675} ($\div M_0 Q_{52}$) \\
+Pair-mark gain $\sum_{\mathcal{P}_2} (\Psi_{b,b'}/M_0)\,P_{b,b'}^-$ & $\ge$ & $2.03953311$ & \texttt{7715602048116893232} ($\div M_0 Q_{52}$) \\
+Triple-mark cost $\sum_{\cT_3} (\mathrm{X}_\tau/M_0)\,T_\tau^+$ & $\le$ & $0.32268786$ & \texttt{1220735834873811339} ($\div M_0 Q_{52}$) \\
+\textbf{Signed row sum $R^-$} & $\ge$ & $\mathbf{2.66541017}$ & --- \\
+\textbf{Eulerian excess mass $J^+$ ($M_{\mathrm{eul}} = 40000$)} & $\le$ & $\mathbf{0.42463148}$ & \texttt{1912370158239592} ($\div Q_{52}$) \\
+\midrule
+\textbf{Chen constant $d_{\mathrm{cert}}(K_4) = R^- - K_4 J^+$} & $\ge$ & $\mathbf{1.28498764}$ & $> 128498 / 100000$ \\
+\textbf{Chen constant $d_{\mathrm{cert}}(K_{W4}) = R^- - K_{W4} J^+$} & $\ge$ & $\mathbf{1.28506623}$ & $> 128506 / 100000$ \\
+Margin at $b = 0.67350$ under $K_4$ & $\ge$ & $+2.434076 \times 10^{-5}$ & $> 24 / 1000000$ \\
+Margin at $b = 0.67350$ under $K_{W4}$ & $\ge$ & $+1.760880 \times 10^{-4}$ & $> 176 / 1000000$ \\
+Margin at $b = 0.67347$ under $K_{W4}$ & $\ge$ & $+3.128799 \times 10^{-5}$ & $> 31 / 1000000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proofs of the main theorems and Lean 4 formalization}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chen-twins}]
+Dividing Proposition~\ref{prop:row-decomp} by $M_0\,H(x)$ and substituting the certified row bounds, Proposition~\ref{prop:switched-rank-ge3}, and Lemma~\ref{lem:eulerian} at $M_{\mathrm{eul}} = 40000$ yields, for each $K \in \{K_4, K_{W4}\}$,
+\[
+\begin{aligned}
+\liminf_{x \to \infty} \frac{\pi_{1,2}(x)}{H(x)} &\;\ge\; S_1^- - \sum_{b=0}^{15} \frac{\Phi_b}{M_0}\,U_b^+ + \sum_{(b,b') \in \mathcal{P}_2} \frac{\Psi_{b,b'}}{M_0}\,P_{b,b'}^- - \sum_{\tau \in \cT_3} \frac{\mathrm{X}_\tau}{M_0}\,T_\tau^+ - K\,J^+ \\
+&\;=\; R^- - K\,J^+ \;=\; d_{\mathrm{cert}}(K).
+\end{aligned}
+\]
+Evaluating the exact rationals in Table~\ref{tab:ledger} gives $d_{\mathrm{cert}}(K_4) > 1.28498764 > 1.28498$ and $d_{\mathrm{cert}}(K_{W4}) > 1.28506623 > 1.28506$ (kernel-checked in Lean~4 by \texttt{certified\_chen\_constants}), proving~\eqref{eq:thm-chen}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:one-minus-alpha}]
+Combining~\eqref{eq:intro-sub}, Theorem~\ref{thm:chen-twins}, and~\eqref{eq:Bb-bound} gives $\liminf_{x \to \infty} A_b(x)/H(x) \ge d_{\mathrm{cert}}(K) - K\,\log(1/b)$. For $z := 1 / b \in (1, 2)$ and $v := (z - 1)/(z + 1) \in (0, 1/3)$,
+\begin{equation}\label{eq:logHi5}
+\log(1/b) \;\le\; \mathrm{logHi}_5(1/b) \;:=\; 2\left(v + \frac{v^3}{3} + \frac{v^5}{5} + \frac{v^7}{7} + \frac{v^9}{9}\right) + \frac{2\,v^{11}}{11\,(1 - v^2)}.
+\end{equation}
+Exact rational evaluation (kernel-checked in Lean~4 via \texttt{certified\_prop\_1\_minus\_16735\_K4} and \texttt{certified\_prop\_1\_minus\_167347\_KW4}) yields
+\[
+\begin{aligned}
+d_{\mathrm{cert}}(K_4) - K_4\,\mathrm{logHi}_5\!\left(\frac{10000}{6735}\right) &\;>\; \frac{24}{1000000} \;>\; 0, \\
+d_{\mathrm{cert}}(K_{W4}) - K_{W4}\,\mathrm{logHi}_5\!\left(\frac{100000}{67347}\right) &\;>\; \frac{31}{1000000} \;>\; 0,
+\end{aligned}
+\]
+establishing~\eqref{eq:thm-16735} and~\eqref{eq:thm-167347}.
+\end{proof}
+
+\begin{remark}[Exact scope of the Lean~4 formalization]
+The companion file \texttt{lean/\allowbreak TwinPrimes\allowbreak ChenWeight.lean} compiles as a single self-contained file under Lean~4 (\texttt{v4.36.0} with Mathlib's \texttt{Ring}, \texttt{Linarith}, and \texttt{NormNum} tactics) with zero \texttt{sorry} and zero warnings, depending only on the standard Lean axioms \texttt{[propext,\allowbreak\ Classical.choice,\allowbreak\ Quot.sound]} (with \texttt{spec\_\allowbreak admissible} and \texttt{wz\_\allowbreak le\_\allowbreak M0\_\allowbreak all\_\allowbreak p2\_\allowbreak patterns} depending on \emph{zero} axioms). We state its exact boundary:
+\begin{itemize}[leftmargin=2em]
+\item \emph{Kernel-checked in Lean~4:} (1) all structural admissibility inequalities of Lemma~\ref{lem:pointwise}(a) across the 16 bands, 100 pairs, and 185 triples (\texttt{spec\_admissible}); (2) the pointwise bound $W_\Z(\mathbf{n}) \le 840$ evaluated exhaustively across all $171$ multiplicity patterns of rank $\le 2$ (\texttt{wz\_le\_\allowbreak M0\_\allowbreak all\_\allowbreak p2\_\allowbreak patterns}); (3) the abstract integer/rational algebraic steps $w - \ind_{k \ge 3}\max(w, 0) \le M_0\,\ind_{k \le 2}$ under the hypothesis $k \le 2 \implies w \le M_0$ (\texttt{pointwise\_\allowbreak chen\_\allowbreak minorant}) and $D_{1,2} = A_b + B_b$, $d_{\mathrm{cert}} \le D_{1,2}$, $B_b \le K L_b \implies d_{\mathrm{cert}} - K L_b \le A_b$ (\texttt{ab\_\allowbreak lower\_\allowbreak bound\_\allowbreak from\_\allowbreak chen\_\allowbreak and\_\allowbreak bad\_\allowbreak pairs}); and (4) the exact rational ledger inequalities of Theorems~\ref{thm:chen-twins} and~\ref{thm:one-minus-alpha} (\texttt{certified\_\allowbreak chen\_\allowbreak constants}, \texttt{certified\_\allowbreak prop\_\allowbreak 1\_\allowbreak minus\_\allowbreak 16735\_\allowbreak K4}, and \texttt{certified\_\allowbreak prop\_\allowbreak 1\_\allowbreak minus\_\allowbreak 167347\_\allowbreak KW4}) evaluated on the rational polynomial $\mathrm{logHi}_5(1/b)$ and the integer numerators of Table~\ref{tab:ledger} transcribed from \texttt{cert\_output.json}.
+\item \emph{Established outside Lean~4:} the prime-counting identities~\eqref{eq:intro-sub} and Proposition~\ref{prop:row-decomp}, the elementary real Taylor remainder bound $\log(1/b) \le \mathrm{logHi}_5(1/b)$ in~\eqref{eq:logHi5} (proved by $\log((1+v)/(1-v)) = 2\sum_{j\ge 0} v^{2j+1}/(2j+1)$ for $v \in (0, 1)$), the zero-float 128-bit delay-equation, Buchstab, and Eulerian computations producing the numerators of Table~\ref{tab:ledger} (\texttt{run\_certificate.py} and \texttt{verify\_chen\_twins\_h2.cpp}), and the analytic sieve/distribution inputs of~\S\ref{sec:deps}.
+\end{itemize}
+\end{remark}
+
+\appendix
+\section{Complete Pair and Triple Coefficient Tables and Reproducibility}\label{app:tables}
+
+Tables~\ref{tab:psi} and~\ref{tab:chi} list all 100 nonzero pair entries $\Psi_{b,b'}$ ($0 \le b' \le b < 16$) and all 185 nonzero triple entries $\mathrm{X}_{i_1,i_2,i_3}$ ($0 \le i_3 \le i_2 \le i_1 < 16$), together with the numerator $200\,u_k \in \{5, 9, 11, 13, 15\}$ of the rational Buchstab sub-cutoff $u_k$ used in each row (subscript $15$ denotes the direct bound at $\alpha_0 = 15/200$).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{All 100 nonzero pair coefficients $\Psi_{b,b'}$ ($M_0 = 840$) and sub-cutoff numerators $200\,u_k$ (written $b': \Psi_{b,b'\,[200 u_k]}$).}
+\label{tab:psi}
+\begin{tabular}{@{}cp{13.8cm}@{}}
+\toprule
+$b$ & Entries $b': \Psi_{b,b'\,[200 u_k]}$ for $0 \le b' \le b$ \\
+\midrule
+$0$ & $0: 611_{[5]}$ \\
+$1$ & $0: 588_{[5]},\ 1: 566_{[5]}$ \\
+$2$ & $0: 571_{[5]},\ 1: 549_{[5]},\ 2: 532_{[5]}$ \\
+$3$ & $0: 540_{[5]},\ 1: 518_{[5]},\ 2: 501_{[5]},\ 3: 470_{[5]}$ \\
+$4$ & $0: 488_{[5]},\ 1: 466_{[5]},\ 2: 448_{[5]},\ 3: 417_{[5]},\ 4: 365_{[5]}$ \\
+$5$ & $0: 442_{[5]},\ 1: 420_{[5]},\ 2: 403_{[5]},\ 3: 372_{[5]},\ 4: 319_{[5]},\ 5: 274_{[5]}$ \\
+$6$ & $0: 413_{[5]},\ 1: 391_{[5]},\ 2: 373_{[5]},\ 3: 342_{[5]},\ 4: 290_{[5]},\ 5: 244_{[5]},\ 6: 215_{[5]}$ \\
+$7$ & $0: 380_{[5]},\ 1: 358_{[5]},\ 2: 341_{[5]},\ 3: 310_{[5]},\ 4: 258_{[5]},\ 5: 212_{[5]},\ 6: 182_{[5]},\ 7: 150_{[5]}$ \\
+$8$ & $0: 351_{[5]},\ 1: 329_{[5]},\ 2: 311_{[5]},\ 3: 281_{[5]},\ 4: 228_{[5]},\ 5: 182_{[5]},\ 6: 153_{[5]},\ 7: 121_{[5]},\ 8: 91_{[5]}$ \\
+$9$ & $0: 305_{[5]},\ 1: 283_{[5]},\ 2: 266_{[5]},\ 3: 235_{[5]},\ 4: 182_{[5]},\ 5: 137_{[5]},\ 6: 107_{[5]},\ 7: 75_{[5]},\ 8: 46_{[5]}$ \\
+$10$ & $0: 305_{[5]},\ 1: 283_{[5]},\ 2: 266_{[5]},\ 3: 235_{[5]},\ 4: 182_{[5]},\ 5: 137_{[5]},\ 6: 107_{[5]},\ 7: 75_{[5]},\ 8: 46_{[15]}$ \\
+$11$ & $0: 305_{[5]},\ 1: 283_{[5]},\ 2: 266_{[5]},\ 3: 235_{[5]},\ 4: 182_{[5]},\ 5: 137_{[5]},\ 6: 107_{[5]},\ 7: 75_{[15]},\ 8: 46_{[15]}$ \\
+$12$ & $0: 302_{[5]},\ 1: 280_{[5]},\ 2: 263_{[5]},\ 3: 232_{[5]},\ 4: 179_{[5]},\ 5: 134_{[5]},\ 6: 104_{[5]},\ 7: 72_{[15]},\ 8: 43_{[15]}$ \\
+$13$ & $0: 260_{[5]},\ 1: 238_{[5]},\ 2: 220_{[5]},\ 3: 170_{[5]},\ 4: 137_{[5]},\ 5: 91_{[5]},\ 6: 62_{[15]},\ 7: 29_{[15]}$ \\
+$14$ & $0: 185_{[5]},\ 1: 156_{[5]},\ 2: 156_{[5]},\ 3: 128_{[5]},\ 4: 75_{[5]},\ 5: 29_{[15]}$ \\
+$15$ & $0: 154_{[5]},\ 1: 142_{[5]},\ 2: 129_{[5]},\ 3: 98_{[5]},\ 4: 46_{[15]}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\footnotesize
+\begin{longtable}{@{}llllll@{}}
+\caption{All 185 nonzero triple coefficients $\mathrm{X}_{i_1,i_2,i_3}$ ($M_0 = 840$) and sub-cutoff numerators $200\,u_k$, written $(i_1,i_2,i_3): \mathrm{X}_{200 u_k}$.}\label{tab:chi}\\
+\toprule
+\multicolumn{6}{c}{Triple entries $(i_1, i_2, i_3): \mathrm{X}_{i_1,i_2,i_3\,[200 u_k]}$} \\
+\midrule
+\endfirsthead
+\toprule
+\multicolumn{6}{c}{Table~\ref{tab:chi} (continued)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$(0,0,0): 463_{9}$ & $(1,0,0): 463_{15}$ & $(1,1,0): 451_{11}$ & $(1,1,1): 429_{9}$ & $(2,0,0): 457_{11}$ & $(2,1,0): 434_{9}$ \\
+$(2,1,1): 412_{9}$ & $(2,2,0): 417_{9}$ & $(2,2,1): 395_{9}$ & $(2,2,2): 378_{11}$ & $(3,0,0): 426_{9}$ & $(3,1,0): 403_{9}$ \\
+$(3,1,1): 381_{9}$ & $(3,2,0): 386_{9}$ & $(3,2,1): 364_{9}$ & $(3,2,2): 347_{11}$ & $(3,3,0): 355_{9}$ & $(3,3,1): 333_{11}$ \\
+$(3,3,2): 316_{15}$ & $(3,3,3): 285_{15}$ & $(4,0,0): 375_{9}$ & $(4,1,0): 352_{9}$ & $(4,1,1): 330_{11}$ & $(4,2,0): 334_{9}$ \\
+$(4,2,1): 312_{11}$ & $(4,2,2): 294_{15}$ & $(4,3,0): 303_{11}$ & $(4,3,1): 281_{15}$ & $(4,3,2): 263_{15}$ & $(4,3,3): 232_{9}$ \\
+$(4,4,0): 252_{11}$ & $(4,4,1): 230_{15}$ & $(4,4,2): 211_{9}$ & $(4,4,3): 183_{9}$ & $(4,4,4): 177_{15}$ & $(5,0,0): 328_{9}$ \\
+$(5,1,0): 305_{9}$ & $(5,1,1): 283_{11}$ & $(5,2,0): 288_{11}$ & $(5,2,1): 266_{15}$ & $(5,2,2): 249_{15}$ & $(5,3,0): 257_{11}$ \\
+$(5,3,1): 235_{15}$ & $(5,3,2): 218_{9}$ & $(5,3,3): 187_{9}$ & $(5,4,0): 219_{9}$ & $(5,4,1): 220_{9}$ & $(5,4,2): 205_{9}$ \\
+$(5,4,3): 176_{15}$ & $(5,4,4): 152_{15}$ & $(5,5,0): 197_{11}$ & $(5,5,1): 182_{11}$ & $(5,5,2): 159_{11}$ & $(5,5,3): 151_{15}$ \\
+$(5,5,4): 66_{15}$ & $(6,0,0): 300_{11}$ & $(6,1,0): 277_{11}$ & $(6,1,1): 255_{15}$ & $(6,2,0): 259_{15}$ & $(6,2,1): 237_{15}$ \\
+$(6,2,2): 219_{9}$ & $(6,3,0): 228_{9}$ & $(6,3,1): 223_{9}$ & $(6,3,2): 223_{9}$ & $(6,3,3): 185_{15}$ & $(6,4,0): 214_{9}$ \\
+$(6,4,1): 201_{15}$ & $(6,4,2): 186_{15}$ & $(6,4,3): 182_{15}$ & $(6,4,4): 99_{15}$ & $(6,5,0): 168_{11}$ & $(6,5,1): 154_{15}$ \\
+$(6,5,2): 147_{15}$ & $(6,5,3): 118_{15}$ & $(6,5,4): 7_{15}$ & $(6,6,0): 139_{15}$ & $(6,6,1): 125_{15}$ & $(6,6,2): 115_{15}$ \\
+$(6,6,3): 30_{15}$ & $(7,0,0): 266_{11}$ & $(7,1,0): 243_{15}$ & $(7,1,1): 221_{9}$ & $(7,2,0): 226_{9}$ & $(7,2,1): 204_{15}$ \\
+$(7,2,2): 187_{15}$ & $(7,3,0): 212_{9}$ & $(7,3,1): 192_{15}$ & $(7,3,2): 193_{11}$ & $(7,3,3): 155_{15}$ & $(7,4,0): 182_{11}$ \\
+$(7,4,1): 166_{11}$ & $(7,4,2): 160_{15}$ & $(7,4,3): 144_{15}$ & $(7,4,4): 41_{15}$ & $(7,5,0): 135_{9}$ & $(7,5,1): 130_{15}$ \\
+$(7,5,2): 116_{15}$ & $(7,5,3): 60_{15}$ & $(7,6,0): 106_{15}$ & $(7,6,1): 91_{15}$ & $(7,6,2): 56_{15}$ & $(7,7,0): 73_{15}$ \\
+$(7,7,1): 13_{15}$ & $(8,0,0): 237_{9}$ & $(8,1,0): 214_{9}$ & $(8,1,1): 192_{15}$ & $(8,2,0): 196_{15}$ & $(8,2,1): 174_{11}$ \\
+$(8,2,2): 171_{9}$ & $(8,3,0): 166_{11}$ & $(8,3,1): 166_{9}$ & $(8,3,2): 143_{15}$ & $(8,3,3): 126_{15}$ & $(8,4,0): 137_{9}$ \\
+$(8,4,1): 114_{15}$ & $(8,4,2): 118_{15}$ & $(8,4,3): 91_{15}$ & $(8,5,0): 105_{15}$ & $(8,5,1): 91_{15}$ & $(8,5,2): 77_{15}$ \\
+$(8,6,0): 77_{15}$ & $(8,6,1): 33_{15}$ & $(8,7,0): 6_{15}$ & $(9,0,0): 191_{11}$ & $(9,1,0): 168_{15}$ & $(9,1,1): 146_{11}$ \\
+$(9,2,0): 151_{11}$ & $(9,2,1): 135_{9}$ & $(9,2,2): 126_{15}$ & $(9,3,0): 120_{9}$ & $(9,3,1): 119_{15}$ & $(9,3,2): 111_{15}$ \\
+$(9,3,3): 95_{15}$ & $(9,4,0): 91_{15}$ & $(9,4,1): 76_{15}$ & $(9,4,2): 53_{15}$ & $(9,5,0): 59_{15}$ & $(9,5,1): 20_{15}$ \\
+$(10,0,0): 191_{15}$ & $(10,1,0): 168_{15}$ & $(10,1,1): 146_{9}$ & $(10,2,0): 151_{9}$ & $(10,2,1): 133_{15}$ & $(10,2,2): 126_{15}$ \\
+$(10,3,0): 120_{15}$ & $(10,3,1): 118_{15}$ & $(10,3,2): 111_{15}$ & $(10,3,3): 95_{15}$ & $(10,4,0): 91_{15}$ & $(10,4,1): 76_{15}$ \\
+$(10,4,2): 44_{15}$ & $(10,5,0): 41_{15}$ & $(11,0,0): 191_{15}$ & $(11,1,0): 168_{15}$ & $(11,1,1): 146_{15}$ & $(11,2,0): 151_{15}$ \\
+$(11,2,1): 133_{15}$ & $(11,2,2): 126_{15}$ & $(11,3,0): 120_{15}$ & $(11,3,1): 118_{15}$ & $(11,3,2): 111_{15}$ & $(11,3,3): 50_{15}$ \\
+$(11,4,0): 91_{15}$ & $(11,4,1): 69_{15}$ & $(11,4,2): 15_{15}$ & $(11,5,0): 22_{15}$ & $(12,0,0): 188_{15}$ & $(12,1,0): 165_{15}$ \\
+$(12,1,1): 143_{15}$ & $(12,2,0): 148_{15}$ & $(12,2,1): 127_{15}$ & $(12,2,2): 124_{15}$ & $(12,3,0): 117_{15}$ & $(12,3,1): 115_{15}$ \\
+$(12,3,2): 105_{15}$ & $(12,4,0): 88_{15}$ & $(12,4,1): 43_{15}$ & $(13,0,0): 147_{15}$ & $(13,1,0): 124_{15}$ & $(13,1,1): 102_{15}$ \\
+$(13,2,0): 106_{15}$ & $(13,2,1): 84_{15}$ & $(13,3,0): 56_{15}$ & $(14,0,0): 58_{15}$ & $(14,1,0): 28_{15}$ & \\
+\end{longtable}
+}
+
+\subsection*{Scope and AI Assistance Disclosure}
+This work is strictly an unconditional sieve-theoretic result on almost-prime shifted primes ($p + 2 \in P_2$ and $p + 2 = r q$ with $r \le q^{0.67347}$); like all one-sided linear-sieve subtractions, it remains subject to Selberg's parity barrier and makes no claim toward the full Twin Prime Conjecture ($r = 1$). Large language model tooling (GitHub Copilot in VS Code) assisted in literature cross-auditing, linear-programming optimization, implementation of the C++/Python directed-integer verifier, and Lean~4 formalization; all mathematical derivations and integer certificates were verified deterministically by compiled code and the Lean~4 kernel, and have not yet undergone independent human refereeing.
+
+\begin{thebibliography}{99}
+
+\bibitem{BakerHarman1996}
+R.~C.~Baker and G.~Harman,
+\emph{The Brun--Titchmarsh theorem on average},
+in \emph{Analytic Number Theory, Vol.~1 (Allerton Park, IL, 1995)},
+Progr.\ Math.~\textbf{138}, Birkh\"auser, Boston, 1996, pp.~39--103.
+
+\bibitem{Cai2002}
+Y.~C.~Cai,
+\emph{A remark on Chen's theorem},
+Acta Arith.~\textbf{102} (2002), no.~4, 339--352.
+
+\bibitem{Cai2008a}
+Y.~C.~Cai,
+\emph{On Chen's theorem.~II},
+J.\ Number Theory~\textbf{128} (2008), no.~5, 1336--1357.
+
+\bibitem{Cai2008b}
+Y.~C.~Cai,
+\emph{A remark on Chen's theorem~(II)},
+Chinese Ann.\ Math.\ Ser.\ B~\textbf{29} (2008), no.~6, 687--698.
+
+\bibitem{Chen1973}
+J.~R.~Chen,
+\emph{On the representation of a larger even integer as the sum of a prime and the product of at most two primes},
+Sci.\ Sinica~\textbf{16} (1973), 157--176.
+
+\bibitem{Chen1978}
+J.~R.~Chen,
+\emph{On the representation of a large even integer as the sum of a prime and the product of at most two primes.~II},
+Sci.\ Sinica~\textbf{21} (1978), no.~4, 421--430.
+
+\bibitem{Chen1978b}
+J.~R.~Chen,
+\emph{Further improvement on the constant in the proposition `$1+2$': On the representation of a large even integer as the sum of a prime and the product of at most two primes~(II)},
+Sci.\ Sinica (1978), 477--494 (in Chinese).
+
+\bibitem{FouvryGrupp1986}
+\'E.~Fouvry and F.~Grupp,
+\emph{On the switching principle in sieve theory},
+J.\ Reine Angew.\ Math.~\textbf{370} (1986), 101--126.
+
+\bibitem{FriedlanderIwaniec2010}
+J.~Friedlander and H.~Iwaniec,
+\emph{Opera de Cribro},
+Amer.\ Math.\ Soc.\ Colloq.\ Publ.~\textbf{57}, Amer.\ Math.\ Soc., Providence, RI, 2010.
+
+\bibitem{GuoEtAl2026}
+Z.~Guo, N.~Z.~Li, Z.~Luo, Z.~Shen, and Z.~Yan,
+\emph{An explicit threshold for $(1 + 1.70)$ in Goldbach's problem and a bound for all even integers},
+preprint, arXiv:2612.04463v1 (2026).
+
+\bibitem{Halberstam1975}
+H.~Halberstam,
+\emph{A proof of Chen's theorem},
+Ast\'erisque~\textbf{24--25} (1975), 281--293.
+
+\bibitem{Ibarra2026}
+K.~Ibarra,
+\emph{Four sieve bounds for Goldbach representations and twin primes},
+Zenodo preprint, version~1 (2026), \url{https://doi.org/10.5281/zenodo.24545780}.
+
+\bibitem{Iwaniec1980}
+H.~Iwaniec,
+\emph{Rosser's sieve},
+Acta Arith.~\textbf{36} (1980), no.~2, 171--202.
+
+\bibitem{KimSarnak2003}
+H.~H.~Kim and P.~Sarnak,
+\emph{Refined estimates towards the Ramanujan and Selberg conjectures},
+Appendix~2 to H.~H.~Kim, J.\ Amer.\ Math.\ Soc.~\textbf{16} (2003), no.~1, 175--181.
+
+\bibitem{LiLiu2026}
+J.~Li and J.~Liu,
+\emph{Theorem $(1 + 1.9)$ on the Goldbach conjecture},
+preprint, arXiv:2606.05224v2 (2026).
+
+\bibitem{RunboLi2024}
+R.~Li,
+\emph{On Chen's theorem, Goldbach's conjecture and almost prime twins},
+preprint, arXiv:2405.05727v3 (2024).
+
+\bibitem{RunboLi2026}
+R.~Li,
+\emph{On Chen's theorem, Goldbach's conjecture and almost prime twins~II},
+Math.\ Reports~\textbf{28(78)} (2026), no.~1--2, 39--61; arXiv:2405.05727v4.
+
+\bibitem{Lichtman2023}
+J.~D.~Lichtman,
+\emph{Primes in arithmetic progressions to large moduli, and Goldbach beyond the square-root barrier},
+preprint, arXiv:2309.08522v1 (2023).
+
+\bibitem{Liu1990}
+H.~Q.~Liu,
+\emph{On the prime twins problem},
+Sci.\ Sinica~\textbf{33} (1990), no.~3, 281--298.
+
+\bibitem{Pascadi2025}
+A.~Pascadi,
+\emph{On the exponents of distribution of primes and smooth numbers},
+preprint, arXiv:2505.00653v2 (2025).
+
+\bibitem{WangZhuSong2026}
+J.~Wang, T.~Zhu, and X.~Song,
+\emph{The $(1 + 1.745928)$ bound in Goldbach's problem via a quadratic refinement of Chen's weight},
+preprint, arXiv:2612.04863v1 (2026).
+
+\bibitem{Wei2026}
+L.~Wei,
+\emph{A self-contained proof of Proposition $(1 - 1.67440)$ for the twin prime problem},
+Zenodo preprint, version~1.0.4 (2026), \url{https://doi.org/10.5281/zenodo.24591257}.
+
+\bibitem{Wu1990}
+J.~Wu,
+\emph{Sur la suite des nombres premiers jumeaux},
+Acta Arith.~\textbf{55} (1990), no.~4, 365--394.
+
+\bibitem{Wu2004}
+J.~Wu,
+\emph{Chen's double sieve, Goldbach's conjecture and the twin prime problem},
+Acta Arith.~\textbf{114} (2004), no.~3, 215--273.
+
+\bibitem{Zhu2026}
+W.~Zhu,
+\emph{Theorem $(1 + 1.70845)$ on the Goldbach conjecture and Theorem $(1 - 1.67293)$ on the twin prime conjecture},
+Zenodo preprint, version~2 (November~30, 2026), \url{https://doi.org/10.5281/zenodo.24690767}.
+
+\bibitem{Zhu2026b}
+K.~W.~Zhu,
+\emph{Theorem $(1 + 1.69977)$ on the Goldbach conjecture for all sufficiently large even numbers, with a stacked bound $(1 + 1.69428)$ and a twin-prime analogue $(1 - 1.67174)$},
+Zenodo preprint, priority version~v1 (December~18, 2026), \url{https://doi.org/10.5281/zenodo.25366118}.
+
+\end{thebibliography}
+
+\end{document}
