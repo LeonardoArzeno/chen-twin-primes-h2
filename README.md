@@ -1,7 +1,7 @@
 # Chen's Twin Prime Constant 1.28506 and Proposition (1 - 1.67347)
 
 **Author:** Leonardo Arzeno ([ORCID: 0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))  
-**Version:** `v1.0.0` (December 21, 2026)  
+**Version:** `v1.0.1` (December 31, 2026)  
 **Preprint:** [`paper/chen_twin_primes_h2.pdf`](paper/chen_twin_primes_h2.pdf) (LaTeX source [`paper/chen_twin_primes_h2.tex`](paper/chen_twin_primes_h2.tex))  
 **MSC 2020:** Primary 11N36; Secondary 11N05, 11P32
 
@@ -15,6 +15,8 @@ Self-contained manuscript, zero-float 128-bit outward-directed integer certifica
    For $b = 67347/100000 = 0.67347$,
    $$A_{0.67347}(x) \;:=\; \#\{p \le x : p + 2 = r q,\ q \in \mathbb{P},\ r \in \{1\}\cup\mathbb{P},\ r \le q^{0.67347}\} \;>\; 3.12 \times 10^{-5}\,\frac{C_2 x}{(\log x)^2}$$
    for all sufficiently large $x$; moreover, Proposition $(1 - 1.67350)$ holds under **both** $K_4$ (margin $> 2.43 \times 10^{-5}$) and $K_{W4}$ (margin $> 1.76 \times 10^{-4}$), improving Li–Liu's $1 - 1.75$ (`arXiv:2606.05224v2`) and Wei's $1 - 1.67539$ / $1 - 1.67440$ (`doi:10.5281/zenodo.24591257`) within the same analytic input set (while Section 1.1 and Table 1 also compare against Zhu's recent priority announcements `1 - 1.67293` and `1 - 1.67174` with deferred proofs/certificates).
+
+> **Revision note (`v1.0.1`):** Corrects the last digit of the decimal approximations of $K_4$ and $K_{W4}$ printed in equation (1.4): `3.25087188 -> 3.25087189` and `3.25068685 -> 3.25068681`. The exact rational constants (with denominator $2^{80}$), the certificate, the Lean formalization, and all stated bounds are unchanged.
 
 ## Repository Structure
 

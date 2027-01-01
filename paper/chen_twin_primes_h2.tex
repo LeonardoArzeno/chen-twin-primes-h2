@@ -43,7 +43,7 @@
 
 \author{Leonardo Arzeno}
 \thanks{ORCID: \texttt{0009-0006-0536-4673}. Accompanying zero-float 128-bit outward-directed integer certificate (\texttt{scripts/verify\_chen\_twins\_h2.cpp}, \texttt{scripts/run\_certificate.py}, \texttt{scripts/weight\_h2\_spec.json}) and Lean~4 formalization (\texttt{lean/TwinPrimesChenWeight.lean}) are archived alongside this preprint.}
-\date{December 21, 2026 (v1.0.0)}
+\date{December 31, 2026 (v1.0.1)}
 \subjclass[2020]{Primary 11N36; Secondary 11N05, 11P32}
 \keywords{Twin prime problem, Chen's theorem, weighted linear sieve, level of distribution, Buchstab identity, Eulerian numbers, directed integer certificate, Lean 4}
 
@@ -91,8 +91,8 @@ where $B_b(x)$ counts primes $p \le x$ such that $p + 2 = r q$ with primes $q^b 
 \item On the twin prime side ($h = 2$), Wei~\cite{Wei2026} constructed a self-contained switched upper-sieve prefix tree at distribution level $5/8$ using Pascadi's fixed-residue convolution estimate~\cite[Proposition~4.4]{Pascadi2025}, certifying $B_b(x) \le (K + o(1))\log(1/b)\,H(x)$ with open-source machine-checked constants
 \begin{equation}\label{eq:def-K4-KW4}
 \begin{aligned}
-K_4 &\;:=\; \frac{3930062966026102679764871}{2^{80}} \;\approx\; 3.25087188, \\
-K_{W4} &\;:=\; \frac{3929839217556685433665497}{2^{80}} \;\approx\; 3.25068685
+K_4 &\;:=\; \frac{3930062966026102679764871}{2^{80}} \;\approx\; 3.25087189, \\
+K_{W4} &\;:=\; \frac{3929839217556685433665497}{2^{80}} \;\approx\; 3.25068681
 \end{aligned}
 \end{equation}
 for the baseline and delayed rank-four cap rules, respectively. On the lower-bound side $\pi_{1,2}(x)$, however, Wei did not modify the Chen sieve weight: combining $K_4$ with Li's published $1.2759$ gave $(1 - 1.67539)$, while combining $K_{W4}$ with an unrefereed preprint bound $\pi_{1,2}(x) > 1.2806\,H(x)$ of Ibarra~\cite{Ibarra2026} gave $(1 - 1.67440)$ (quoted also in~\cite[Corollary~5.2]{GuoEtAl2026}). In~\cite[\S 10]{Zhu2026}, Zhu likewise kept Cai and Li's four-weight inequality (explicitly noting in~\cite[\S 10.4]{Zhu2026} that the 12-band Goldbach weight of~\cite[\S\S 8--9]{Zhu2026} played no role at $h = 2$) and stated $\pi_{1,2}(x) \ge 1.28204\,H(x)$ together with $(1 - 1.67293)$ via a rank 4--6 upper-tree price $K_{155} < 3.23649$, deferring the proofs of the corrected counting inequality, prefix credits, and tree savings to a future version. Most recently, in the priority preprint~\cite[Theorem~1.3 and \S 6]{Zhu2026b}, Zhu announced $(1 - 1.67174)$ (and a reference value $(1 - 1.67215)$ from a companion manuscript in preparation) by still retaining Li's weighted sieve~\cite[\S 1.5, (TwB)]{Zhu2026b} while adding Wu's double sieve and a singleton level $1 - 3t/2$ on $[2/7, 3/10)$, with both the analytic proofs and the numerical sieve certificates deferred/withheld~\cite[\S 1.3(a)]{Zhu2026b}.
