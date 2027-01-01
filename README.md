@@ -1,7 +1,10 @@
 # Chen's Twin Prime Constant 1.28506 and Proposition (1 - 1.67347)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25855060.svg)](https://doi.org/10.5281/zenodo.25855060)
+
 **Author:** Leonardo Arzeno ([ORCID: 0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))  
 **Version:** `v1.0.1` (December 31, 2026)  
+**Zenodo:** [10.5281/zenodo.25855060](https://doi.org/10.5281/zenodo.25855060) (v1.0.1; all versions: [10.5281/zenodo.25500030](https://doi.org/10.5281/zenodo.25500030))  
 **Preprint:** [`paper/chen_twin_primes_h2.pdf`](paper/chen_twin_primes_h2.pdf) (LaTeX source [`paper/chen_twin_primes_h2.tex`](paper/chen_twin_primes_h2.tex))  
 **MSC 2020:** Primary 11N36; Secondary 11N05, 11P32
 
